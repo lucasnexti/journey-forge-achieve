@@ -58,7 +58,7 @@ export default function NextiAssistant({ onOpenManual }: { onOpenManual?: (m: Op
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Precisa de ajuda? Abrir o Assistente Inteligente"
-          className="group fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full border border-primary/20 bg-card/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold tracking-tight text-foreground shadow-[0_6px_24px_-8px_hsl(var(--primary)/0.35)] backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-[0_10px_30px_-10px_hsl(var(--primary)/0.45)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 active:translate-y-0 sm:bottom-6 sm:right-6"
+          className="group fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full border border-primary/20 bg-card/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold tracking-tight text-foreground shadow-[0_6px_24px_-8px_hsl(var(--primary)/0.35)] backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-[0_10px_30px_-10px_hsl(var(--primary)/0.45)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 active:translate-y-0"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:scale-105">
             <MessageCircleMore className="h-4 w-4" />
