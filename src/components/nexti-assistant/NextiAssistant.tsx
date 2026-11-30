@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowUp, BookOpen, Monitor, Sparkles, UserPlus, Users, ExternalLink, FileText, MessageCircleQuestion, RotateCcw, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { ArrowUp, BookOpen, Monitor, Sparkles, UserPlus, Users, ExternalLink, FileText, MessageCircleQuestion, MessageCircleMore, ChevronRight, RotateCcw, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -54,14 +54,18 @@ export default function NextiAssistant({ onOpenManual }: { onOpenManual?: (m: Op
   return (
     <>
       {!open && (
-        <Button
+        <button
+          type="button"
           onClick={() => setOpen(true)}
-          size="sm"
-          variant="outline"
-          className="fixed bottom-4 right-4 z-40 rounded-full border-primary/40 bg-card text-primary shadow-md hover:bg-primary/5 hover:text-primary"
+          aria-label="Precisa de ajuda? Abrir o Assistente Inteligente"
+          className="group fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full border border-primary/20 bg-card/90 py-1.5 pl-1.5 pr-4 text-sm font-semibold tracking-tight text-foreground shadow-[0_6px_24px_-8px_hsl(var(--primary)/0.35)] backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-[0_10px_30px_-10px_hsl(var(--primary)/0.45)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 active:translate-y-0 sm:bottom-6 sm:right-6"
         >
-          <MessageCircleQuestion className="h-4 w-4" /> Tirar dúvida com IA
-        </Button>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:scale-105">
+            <MessageCircleMore className="h-4 w-4" />
+          </span>
+          <span>Precisa de ajuda?</span>
+          <ChevronRight className="h-4 w-4 text-primary transition-transform duration-300 group-hover:translate-x-0.5" />
+        </button>
       )}
       <AssistantPanel key={user.id} open={open} onClose={() => setOpen(false)} onOpenManual={openManual} />
     </>
