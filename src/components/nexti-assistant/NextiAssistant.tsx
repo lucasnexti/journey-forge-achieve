@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowUp, BookOpen, BookOpenText, ExternalLink, FileText, MessageCircleQuestion, RotateCcw, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { ArrowUp, BookOpen, Monitor, Sparkles, UserPlus, Users, ExternalLink, FileText, MessageCircleQuestion, RotateCcw, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import {
 
 /** A module chosen at a point of the conversation (index = number of chat messages before it). */
 type ModuleEvent = { at: number; module: AssistantModule };
+const MODULE_ICON: Record<AssistantModule, typeof Monitor> = { nexti: Monitor, talent: Users, admissao: UserPlus };
 const moduleLabelOf = (id: AssistantModule) => ASSISTANT_MODULES.find((m) => m.id === id)!.label;
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/nexti-ai-chat`;
@@ -131,17 +132,17 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
     <section
       aria-label="Assistente dos manuais"
       className={cn(
-        "fixed z-50 flex flex-col overflow-hidden border bg-card text-card-foreground shadow-2xl",
-        "inset-0 sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(660px,calc(100dvh-2rem))] sm:w-[410px] sm:rounded-2xl",
+        "fixed z-50 flex flex-col overflow-hidden border border-border/60 bg-card font-sans text-card-foreground shadow-[0_24px_60px_-20px_hsl(var(--foreground)/0.25)]",
+        "inset-0 h-[100dvh] sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(680px,calc(100dvh-2rem))] sm:w-[420px] sm:rounded-3xl animate-in fade-in-0 slide-in-from-bottom-4 duration-300",
         !open && "hidden",
       )}
     >
-      <header className="flex items-center gap-3 border-b px-4 py-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <BookOpenText className="h-[18px] w-[18px]" />
+      <header className="flex items-center gap-3 border-b border-border/60 bg-card px-4 py-3.5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10">
+          <Sparkles className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate whitespace-nowrap text-[15px] font-semibold leading-tight">Assistente dos manuais</h2>
+          <h2 className="truncate whitespace-nowrap text-[15px] font-semibold leading-tight tracking-tight">Assistente Inteligente</h2>
           <p className="truncate text-xs text-muted-foreground">
             {moduleLabel ? (
               <>
@@ -156,7 +157,7 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
                 </button>
               </>
             ) : (
-              "Escolha o módulo para começar"
+              "Seu conhecimento, sempre ao seu alcance."
             )}
           </p>
         </div>
@@ -165,17 +166,18 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
             <RotateCcw className="h-3.5 w-3.5" /> <span className="text-xs">Nova</span>
           </Button>
         )}
-        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Fechar" className="text-muted-foreground">
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Fechar" className="rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
           <X className="h-4 w-4" />
         </Button>
       </header>
 
-      <Conversation className="min-h-0">
-        <ConversationContent className="gap-4 p-4">
-          <div className="max-w-[88%] rounded-2xl border bg-muted/50 px-4 py-3 text-sm leading-relaxed">
-            Olá! Eu respondo com base nos manuais e indico onde ler mais.
-            <br />
-            <strong>Sobre qual módulo é a sua dúvida?</strong>
+      <Conversation className="min-h-0 bg-muted/30">
+        <ConversationContent className="gap-4 p-4 sm:p-5">
+          <div className="animate-in fade-in-0 slide-in-from-bottom-2 px-1 pt-2 text-center duration-500">
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">Como posso ajudar você hoje?</h3>
+            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-muted-foreground">
+              Encontre informações, esclareça dúvidas e descubra orientações de forma rápida e simples.
+            </p>
           </div>
           {messages.map((m, i) => {
             const before = events.filter((e) => e.at === i).map((e, k) => (
@@ -187,7 +189,7 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
                 <div key={m.id} className="contents">
                   {before}
                   <Message from="user">
-                    <MessageContent className="bg-primary text-primary-foreground">{text}</MessageContent>
+                    <MessageContent className="animate-in fade-in-0 slide-in-from-bottom-1 rounded-2xl rounded-br-md bg-primary text-primary-foreground shadow-sm duration-300">{text}</MessageContent>
                   </Message>
                 </div>
               );
@@ -200,7 +202,7 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
               <div key={m.id} className="contents">
               {before}
               <Message from="assistant">
-                <MessageContent className="w-full text-sm">
+                <MessageContent className="w-full animate-in fade-in-0 slide-in-from-bottom-1 rounded-2xl rounded-bl-md border border-border/60 bg-card px-4 py-3 text-sm leading-relaxed shadow-sm duration-300 [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-2 hover:[&_a]:underline [&_strong]:text-foreground">
                   <MessageResponse isAnimating={isLast && status === "streaming"}>{a.body}</MessageResponse>
                   {a.pages.length > 0 && !(isLast && busy) && <SourcesBlock pages={a.pages} onOpenManual={onOpenManual} />}
                   {needsSupportHint(notFoundFlags, pos) && !(isLast && busy) && (
@@ -225,29 +227,41 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
           ))}
           {!module && (
             <>
-              {events.length > 0 && (
-                <div className="max-w-[88%] rounded-2xl border bg-muted/50 px-4 py-3 text-sm leading-relaxed">
-                  <strong>Sobre qual módulo é a sua dúvida?</strong>
-                </div>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {ASSISTANT_MODULES.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => chooseModule(m.id)}
-                    className="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
-                  >
-                    {m.label}
-                  </button>
-                ))}
+              <p className="pt-1 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Escolha um módulo para começar
+              </p>
+              <div className="grid grid-cols-3 gap-2.5">
+                {ASSISTANT_MODULES.map((m) => {
+                  const Icon = MODULE_ICON[m.id];
+                  const last = events[events.length - 1]?.module === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => chooseModule(m.id)}
+                      className={cn(
+                        "group flex flex-col items-center gap-2 rounded-2xl border bg-card px-2 py-4 text-sm font-semibold text-foreground transition-all duration-200",
+                        "hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_8px_24px_-12px_hsl(var(--primary)/0.45)] active:scale-[0.97] disabled:opacity-50",
+                        last ? "border-primary bg-primary/5" : "border-border/70",
+                      )}
+                    >
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      {m.label}
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}
 
           {busy && (status === "submitted" || !parsed[messages.length - 1]?.body) && (
-            <Shimmer className="text-sm">Consultando os materiais…</Shimmer>
+            <div className="flex w-fit items-center gap-2 rounded-2xl border border-border/60 bg-card px-3.5 py-2.5 shadow-sm animate-in fade-in-0">
+              <span className="flex gap-1">{[0, 150, 300].map((d) => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" style={{ animationDelay: `${d}ms` }} />)}</span>
+              <Shimmer className="text-sm">Consultando os materiais…</Shimmer>
+            </div>
           )}
           {error && !busy && (
             <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -258,25 +272,25 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
         <ConversationScrollButton />
       </Conversation>
 
-      <div ref={formRef} className="border-t px-3 pb-2 pt-3">
+      <div ref={formRef} className="border-t border-border/60 bg-card px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-3 sm:px-4">
         <PromptInput
           onSubmit={({ text }) => ask(text)}
-          className="rounded-xl"
+          className="rounded-2xl border-border/80 bg-card shadow-sm transition-shadow focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10"
         >
           <PromptInputTextarea
             disabled={!module}
             maxLength={2000}
-            placeholder={module ? "Escreva sua pergunta…" : "Escolha o módulo acima"}
-            className="min-h-11 text-sm"
+            placeholder={module ? "Digite sua dúvida aqui..." : "Escolha um módulo para começar..."}
+            className="min-h-12 text-base sm:text-sm"
           />
           <PromptInputFooter className="justify-end pt-0">
-            <PromptInputSubmit status={status} onStop={stop} disabled={!module} aria-label="Enviar dúvida">
+            <PromptInputSubmit status={status} onStop={stop} disabled={!module} aria-label="Enviar dúvida" className="rounded-full transition-transform hover:scale-105 active:scale-95">
               {busy ? undefined : <ArrowUp className="h-4 w-4" />}
             </PromptInputSubmit>
           </PromptInputFooter>
         </PromptInput>
-        <p className="mt-2 px-2 text-center text-[11px] leading-snug text-muted-foreground">
-          Respostas geradas por IA a partir dos manuais: confira no manual indicado. Não inclua dados pessoais na pergunta.
+        <p className="mt-2 px-2 text-center text-[10.5px] leading-snug text-muted-foreground/80">
+          Respostas geradas por IA com base nos manuais oficiais. Confira sempre o manual indicado e evite compartilhar dados pessoais.
         </p>
       </div>
     </section>
@@ -289,9 +303,9 @@ function ModuleChosen({ module, suggestions, onAsk }: { module: AssistantModule;
   return (
     <>
       <Message from="user">
-        <MessageContent className="bg-primary font-semibold text-primary-foreground">{label}</MessageContent>
+        <MessageContent className="flex items-center gap-1.5 rounded-2xl rounded-br-md bg-primary font-semibold text-primary-foreground shadow-sm">{(() => { const I = MODULE_ICON[module]; return <I className="h-4 w-4" />; })()}{label}</MessageContent>
       </Message>
-      <div className="max-w-[88%] rounded-2xl border bg-muted/50 px-4 py-3 text-sm leading-relaxed">
+      <div className="max-w-[88%] animate-in fade-in-0 rounded-2xl rounded-bl-md border border-border/60 bg-card px-4 py-3 text-sm leading-relaxed shadow-sm">
         Certo! Pode perguntar sobre o <strong>{label}</strong>.
       </div>
       {suggestions && list.length > 0 && (
@@ -301,7 +315,7 @@ function ModuleChosen({ module, suggestions, onAsk }: { module: AssistantModule;
               key={q}
               type="button"
               onClick={() => onAsk(q)}
-              className="rounded-full border bg-card px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+              className="rounded-full border border-border/70 bg-card px-3.5 py-1.5 text-left text-xs text-muted-foreground transition-all hover:border-primary/50 hover:bg-primary/5 hover:text-foreground"
             >
               {q}
             </button>
