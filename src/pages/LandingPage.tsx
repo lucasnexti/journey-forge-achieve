@@ -2,11 +2,17 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Play, BookOpen, Users, Award, Clock, ShieldCheck,
-  Layers, MessageCircle, ArrowRight, CheckCircle2
+  Layers, MessageCircle, RefreshCw, ArrowRight, CheckCircle2, Star
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import heroImage from "@/assets/hero-universidade.jpg";
-import logoAsset from "@/assets/logo-nexti-laranja-original.png.asset.json";
+
+const stats = [
+  { value: "500+", label: "Alunos ativos" },
+  { value: "50+", label: "Cursos disponíveis" },
+  { value: "95%", label: "Taxa de satisfação" },
+  { value: "1.200+", label: "Certificados emitidos" },
+];
 
 const features = [
   {
@@ -65,10 +71,27 @@ const LandingPage = () => {
       {/* Header */}
       <header className="fixed top-0 z-50 w-full border-b border-border/30 bg-background/80 backdrop-blur-lg">
         <div className="container flex h-16 items-center justify-between">
-          <Link to="/" className="flex items-center gap-3" aria-label="Nexti Academy">
-            <img src={logoAsset.url} alt="Nexti" className="h-8 w-auto object-contain" />
-            <span className="font-display text-lg font-bold text-foreground">Nexti Academy</span>
+          <Link to="/" className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-nexti">
+              <span className="font-display text-sm font-extrabold text-primary-foreground">N</span>
+            </div>
+            <span className="font-display text-xl font-extrabold text-foreground">
+              Universidade <span className="text-gradient-nexti">Nexti</span>
+            </span>
           </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/auth">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                Entrar
+              </Button>
+            </Link>
+            <Link to="/auth">
+              <Button size="sm" className="bg-gradient-nexti text-primary-foreground hover:opacity-90 gap-1.5">
+                Começar agora
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -81,19 +104,29 @@ const LandingPage = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
-              Conhecimento que transforma sua <span className="text-gradient-nexti">rotina.</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-semibold text-primary">
+              <Star className="h-3 w-3 fill-primary" />
+              Plataforma LMS Corporativa
+            </div>
+            <h1 className="mt-6 font-display text-4xl font-extrabold leading-tight text-foreground lg:text-5xl xl:text-6xl">
+              Capacite sua equipe com a{" "}
+              <span className="text-gradient-nexti">Universidade Nexti</span>
             </h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
-              Aprenda a usar as soluções Nexti com mais autonomia e eficiência.
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
+              Trilhas de aprendizado estruturadas, videoaulas de alta qualidade e certificação digital. 
+              Tudo que sua organização precisa para desenvolver talentos.
             </p>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-col sm:flex-row items-start gap-4">
               <Link to="/auth">
                 <Button size="lg" className="bg-gradient-nexti text-primary-foreground hover:opacity-90 gap-2 text-base px-8 h-12 shadow-lg shadow-primary/20">
-                  Entrar na Nexti Academy
-                  <ArrowRight className="h-4 w-4" />
+                  <Play className="h-4 w-4" />
+                  Acessar Plataforma
                 </Button>
               </Link>
+              <a href="#sobre" className="inline-flex items-center gap-2 px-6 h-12 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                Saiba mais
+                <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
           </motion.div>
 
@@ -111,7 +144,42 @@ const LandingPage = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 to-transparent" />
             </div>
+            {/* Floating card */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              className="absolute -bottom-6 -left-6 hidden lg:flex items-center gap-3 rounded-xl border border-border/50 bg-card p-4 shadow-xl"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10">
+                <CheckCircle2 className="h-5 w-5 text-success" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">+1.200 certificados</p>
+                <p className="text-xs text-muted-foreground">emitidos este ano</p>
+              </div>
+            </motion.div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section className="border-y border-border/50 bg-secondary/30">
+        <div className="container grid grid-cols-2 gap-6 py-12 sm:grid-cols-4">
+          {stats.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              custom={i}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+              className="text-center"
+            >
+              <p className="font-display text-3xl font-extrabold text-gradient-nexti">{stat.value}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{stat.label}</p>
+            </motion.div>
+          ))}
         </div>
       </section>
 
@@ -197,7 +265,7 @@ const LandingPage = () => {
                 size="lg"
                 className="mt-8 bg-primary-foreground text-primary hover:bg-primary-foreground/90 gap-2 px-10 h-12 text-base font-semibold shadow-xl"
               >
-                Entrar na Nexti Academy
+                Acessar Plataforma
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
@@ -209,8 +277,10 @@ const LandingPage = () => {
       <footer className="border-t border-border/30 bg-card">
         <div className="container flex flex-col sm:flex-row items-center justify-between gap-4 py-8">
           <div className="flex items-center gap-2">
-            <img src={logoAsset.url} alt="Nexti" className="h-6 w-auto object-contain" />
-            <span className="font-display text-base font-bold text-foreground">Nexti Academy</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-nexti">
+              <span className="text-xs font-bold text-primary-foreground">N</span>
+            </div>
+            <span className="font-display text-base font-bold text-foreground">Universidade Nexti</span>
           </div>
           <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Nexti. Todos os direitos reservados.</p>
         </div>
