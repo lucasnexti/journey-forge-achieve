@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link,useParams } from 'react-router-dom';
 import { ArrowLeft,ArrowRight,BookOpen,CheckCircle2,Lock,Route } from 'lucide-react';
 import AppLayout from '@/components/AppLayout';
+import CourseCover from '@/components/CourseCover';
 import PathCover from '@/components/learning-paths/PathCover';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -20,7 +21,7 @@ export default function LearningPathsPage(){
       <Progress value={pathProgress(path.courses).percent}/>
       {path.categories.map(category=><section key={category} className="space-y-3"><h2 className="text-lg font-semibold">{category}</h2>{path.courses.filter(c=>c.category===category).map(c=>{
         const pending = path.courses.slice(0,c.position).filter(p=>!p.completed); return <article key={c.track_id} className="flex flex-col sm:flex-row gap-4 border-b border-border py-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">{c.completed?<CheckCircle2/>:!c.unlocked?<Lock/>:<BookOpen/>}</div>
+          <div className="relative w-full sm:w-40 shrink-0 overflow-hidden rounded-lg"><CourseCover url={c.cover_image_url} title={c.title||""}/><span className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-primary">{c.completed?<CheckCircle2 className="h-4 w-4"/>:!c.unlocked?<Lock className="h-4 w-4"/>:<BookOpen className="h-4 w-4"/>}</span></div>
           <div className="flex-1 min-w-0"><h3 className="font-semibold break-words">{c.position+1}. {c.title}</h3><p className="text-sm text-muted-foreground line-clamp-2">{c.description}</p>{!c.unlocked && <p className="mt-2 text-sm text-muted-foreground">{pending.length?`Conclua primeiro: ${pending.map(p=>p.title).join(', ')}.`:'Curso indisponível no momento.'}</p>}</div>
           {c.unlocked?<Button asChild variant={c.completed?'outline':'default'}><Link to={`/trilha/${c.track_id}`}>{c.completed?'Revisar':c.started?'Continuar':'Começar'}<ArrowRight/></Link></Button>:<Button disabled variant="outline"><Lock/>Bloqueado</Button>}
         </article>;

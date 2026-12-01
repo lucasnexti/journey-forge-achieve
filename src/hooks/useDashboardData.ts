@@ -12,7 +12,7 @@ export function useTracks() {
     queryFn: async () => {
       const { data } = await supabase
         .from("tracks")
-        .select("id, title, description, category, estimated_hours, is_active, order_index, prerequisite_track_id, lessons(id, duration), enrollments(id, status)")
+        .select("id, title, description, category, cover_image_url, estimated_hours, is_active, order_index, prerequisite_track_id, lessons(id, duration), enrollments(id, status)")
         .eq("is_active", true)
         .order("order_index");
       return data || [];

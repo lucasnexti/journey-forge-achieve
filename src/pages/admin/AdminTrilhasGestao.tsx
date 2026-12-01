@@ -1,3 +1,4 @@
+import CourseCover from "@/components/CourseCover";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -668,7 +669,8 @@ const AdminTrilhasGestao = () => {
             </div>
             <div className="space-y-2">
               <Label>Imagem de capa</Label>
-              {trackForm.cover_image_url && <img src={trackForm.cover_image_url} alt="Capa" className="h-28 w-full rounded-md object-cover" />}
+              <div className="overflow-hidden rounded-md border border-border"><CourseCover url={trackForm.cover_image_url} title={trackForm.title} /></div>
+              <p className="text-[11px] text-muted-foreground">{trackForm.cover_image_url ? "Prévia da capa. Envie outra imagem para substituir. A alteração vale ao salvar." : "Sem capa: será usada a imagem padrão da Nexti Academy. Recomendado 1280×720 (16:9), JPG, PNG ou WEBP até 5 MB."}</p>
               <div className="flex gap-2">
                 <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingCover} onChange={(e) => handleCoverFile(e.target.files?.[0])} />
                 {trackForm.cover_image_url && <Button type="button" variant="outline" size="sm" onClick={() => setTrackForm({ ...trackForm, cover_image_url: "" })}>Remover</Button>}

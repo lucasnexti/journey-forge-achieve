@@ -24,6 +24,7 @@ interface TrackRow {
   id: string;
   title: string;
   description: string | null;
+  cover_image_url?: string | null;
   category: string | null;
   estimated_hours: number | null;
   is_active: boolean | null;
@@ -333,6 +334,7 @@ const Dashboard = () => {
                   key={track.id}
                   trackId={track.id}
                   title={track.title}
+                  coverUrl={track.cover_image_url}
                   description={track.description || ""}
                   category={track.category || ""}
                   totalLessons={track.lessons?.length || 0}
@@ -367,6 +369,7 @@ const Dashboard = () => {
                       key={track.id}
                       trackId={track.id}
                       title={track.title}
+                      coverUrl={track.cover_image_url}
                       description={track.description || ""}
                       category={track.category || ""}
                       totalLessons={track.lessons?.length || 0}
@@ -398,6 +401,7 @@ const Dashboard = () => {
                       key={track.id}
                       trackId={track.id}
                       title={track.title}
+                      coverUrl={track.cover_image_url}
                       description={track.description || ""}
                       category={track.category || ""}
                       totalLessons={track.lessons?.length || 0}
@@ -431,6 +435,7 @@ const Dashboard = () => {
                       key={track.id}
                       trackId={track.id}
                       title={track.title}
+                      coverUrl={track.cover_image_url}
                       description={track.description || ""}
                       category={track.category || ""}
                       totalLessons={track.lessons?.length || 0}

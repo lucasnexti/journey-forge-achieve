@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import CourseCover from "@/components/CourseCover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface TrackCardProps {
@@ -23,12 +24,13 @@ interface TrackCardProps {
   onToggleFavorite?: () => void;
   isLocked?: boolean;
   prerequisiteTitle?: string;
+  coverUrl?: string | null;
 }
 
 const TrackCard = ({
   trackId, title, description, category, totalLessons, totalDurationSeconds,
   index, isEnrolled, isCompleted, isFavorite = false, onToggleFavorite,
-  isLocked = false, prerequisiteTitle,
+  isLocked = false, prerequisiteTitle, coverUrl,
 }: TrackCardProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -114,6 +116,7 @@ const TrackCard = ({
         )}
       >
         {/* Top accent */}
+        <CourseCover url={coverUrl} title={title} className="transition-transform duration-300" />
         <div className={cn("h-1 w-full", isCompleted ? "bg-success" : isEnrolled ? "bg-primary" : "bg-border")} />
 
         <div className="flex flex-col flex-1 p-5">
