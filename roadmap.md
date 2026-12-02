@@ -6,6 +6,10 @@
 - [ ] Resultados de execução, presença e qualidade — aguardam planejamento, inscrições por sessão e notas vinculadas
 - [ ] Resultados de adesão, horas, cobertura e obrigatórios — aguardam base de ativos, vínculo obrigatório e validações de Daniela
 
+# Roadmap — Página pública: cabeçalho e bloco inicial
+- [x] Aplicar logotipo oficial, textos e único acesso inicial; remover indicadores estáticos
+- [x] Criar ilustração 3D e verificar computador, celular e fluxo de login; preservar seções inferiores
+
 # Roadmap — Trilhas de aprendizagem
 - [x] Painel lateral: filtrar vídeos, materiais e prova pelo módulo atual; troca verificada no Preview autenticado do Nexti Talent no computador e celular; 10 testes aprovados
 - [x] Gestão administrativa, conteúdo ordenado, capa e validações
