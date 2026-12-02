@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
+import LoginIllustration from "@/components/auth/LoginIllustration";
 import nextiLogo from "@/assets/nexti-logo-white.png.asset.json";
 
 const AuthPage = () => {
@@ -110,9 +111,12 @@ const AuthPage = () => {
           </div>
         </div>
 
-        <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="relative z-10 max-w-md font-display text-4xl font-bold leading-tight text-primary-foreground">
+        <div className="relative z-10 flex flex-1 flex-col justify-center gap-8 py-8">
+          <LoginIllustration className="w-full max-w-[620px] text-primary-foreground" />
+        <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="whitespace-nowrap font-display text-[clamp(1.25rem,2.1vw,2.1rem)] font-bold leading-tight text-primary-foreground">
           Conhecimento para aplicar na sua rotina.
         </motion.h2>
+        </div>
 
         <p className="relative z-10 text-sm text-primary-foreground/80">
           © {new Date().getFullYear()} Nexti. Todos os direitos reservados.
@@ -237,8 +241,10 @@ const AuthPage = () => {
               </p>
             )}
 
-            <p className="mt-6 text-center text-sm text-foreground/70">
-              Ao continuar, você concorda com nossos termos de uso e política de privacidade.
+            <p className="mt-8 flex items-center justify-center gap-4 text-sm text-foreground/70">
+              <span className="underline underline-offset-4">Termos de uso</span>
+              <span aria-hidden="true">|</span>
+              <span className="underline underline-offset-4">Política de privacidade</span>
             </p>
           </motion.div>
         </div>
