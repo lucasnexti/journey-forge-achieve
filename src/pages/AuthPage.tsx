@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Eye, EyeOff, BookOpen, Award, Users, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import nextiLogo from "@/assets/nexti-logo-white.png.asset.json";
 
@@ -98,47 +98,23 @@ const AuthPage = () => {
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiPjxwYXRoIGQ9Ik0zNiAxOGMtOS45NDEgMC0xOCA4LjA1OS0xOCAxOHM4LjA1OSAxOCAxOCAxOCAxOC04LjA1OSAxOC0xOC04LjA1OS0xOC0xOC0xOHptMCAzMmMtNy43MzIgMC0xNC02LjI2OC0xNC0xNHM2LjI2OC0xNCAxNC0xNCAxNCA2LjI2OCAxNCAxNC02LjI2OCAxNC0xNCAxNHoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30" />
         
         <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2 text-primary-foreground/70 hover:text-primary-foreground transition-colors text-sm">
+          <Link to="/" className="inline-flex items-center gap-2 text-primary-foreground/90 hover:text-primary-foreground hover:underline transition-colors text-base">
             <ArrowLeft className="h-4 w-4" />
             Voltar ao site
           </Link>
           <div className="mt-8">
-            <img src={nextiLogo.url} alt="Nexti — Simples. Eficiente. Justo." width={1889} height={725} className="h-auto w-40" />
+            <div className="flex items-end gap-3">
+              <img src={nextiLogo.url} alt="Nexti — Simples. Eficiente. Justo." width={1889} height={725} className="h-auto w-40" />
+              <span className="pb-2 font-display text-2xl font-bold text-primary-foreground">Academy</span>
+            </div>
           </div>
         </div>
 
-        <div className="relative z-10 space-y-8">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <h2 className="font-display text-3xl font-bold text-primary-foreground leading-tight">
-              Desenvolva competências que fazem a diferença
-            </h2>
-            <p className="mt-4 max-w-md text-base text-primary-foreground/70 leading-relaxed">
-              Acesse trilhas de aprendizado, conquiste certificados e acompanhe seu progresso em uma plataforma moderna e completa.
-            </p>
-          </motion.div>
+        <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="relative z-10 max-w-md font-display text-4xl font-bold leading-tight text-primary-foreground">
+          Conhecimento para aplicar na sua rotina.
+        </motion.h2>
 
-          <div className="grid grid-cols-3 gap-4">
-            {[
-              { icon: BookOpen, label: "50+ Cursos", desc: "Conteúdo atualizado" },
-              { icon: Award, label: "Certificados", desc: "Validação digital" },
-              { icon: Users, label: "500+ Alunos", desc: "Comunidade ativa" },
-            ].map(({ icon: Icon, label, desc }, i) => (
-              <motion.div
-                key={label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 + i * 0.1 }}
-                className="rounded-xl bg-primary-foreground/10 backdrop-blur-sm p-4 border border-primary-foreground/10"
-              >
-                <Icon className="h-5 w-5 text-primary-foreground/80" />
-                <p className="mt-2 text-sm font-semibold text-primary-foreground">{label}</p>
-                <p className="text-xs text-primary-foreground/60">{desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        <p className="relative z-10 text-xs text-primary-foreground/40">
+        <p className="relative z-10 text-sm text-primary-foreground/80">
           © {new Date().getFullYear()} Nexti. Todos os direitos reservados.
         </p>
       </div>
@@ -148,15 +124,17 @@ const AuthPage = () => {
         <div className="flex items-center justify-between p-4 lg:p-6">
           <Link to="/" className="flex items-center gap-2 lg:hidden">
             <img src={nextiLogo.url} alt="Nexti — Simples. Eficiente. Justo." width={1889} height={725} className="h-auto w-32 rounded bg-primary px-2 py-2" />
+            <span className="font-display text-xl font-bold text-foreground">Academy</span>
           </Link>
           <div className="hidden lg:block" />
-          <button
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {isLogin ? "Não tem conta? " : "Já tem conta? "}
-            <span className="font-semibold text-primary">{isLogin ? "Cadastre-se" : "Entre"}</span>
-          </button>
+          {!isLogin && (
+            <button
+              onClick={() => setIsLogin(true)}
+              className="text-sm text-foreground/80 hover:text-foreground transition-colors"
+            >
+              Já tem conta? <span className="font-semibold text-primary underline-offset-2 hover:underline">Entre</span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-1 items-center justify-center px-6 py-8">
@@ -169,11 +147,11 @@ const AuthPage = () => {
           >
             <div className="mb-8">
               <h1 className="font-display text-2xl font-bold text-foreground">
-                {isLogin ? "Bem-vindo de volta" : "Crie sua conta"}
+                {isLogin ? "Acesse a Nexti Academy" : "Crie sua conta"}
               </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-2 text-base text-foreground/75">
                 {isLogin
-                  ? "Entre com suas credenciais para continuar aprendendo."
+                  ? "Entre com seu e-mail e sua senha."
                   : "Preencha seus dados para começar sua jornada."}
               </p>
             </div>
@@ -204,7 +182,7 @@ const AuthPage = () => {
 
               <div className="space-y-1.5">
                 <Label htmlFor="email" className="text-sm font-medium">E-mail *</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" required />
+                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isLogin ? "Digite seu e-mail" : "seu@email.com"} required />
               </div>
 
               <div className="space-y-1.5">
@@ -215,13 +193,14 @@ const AuthPage = () => {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder={isLogin ? "Digite sua senha" : "Mínimo 8 caracteres"}
                     required
-                    minLength={8}
+                    minLength={isLogin ? undefined : 8}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -241,7 +220,7 @@ const AuthPage = () => {
                     if (error) toast.error(error.message);
                     else toast.success("Link de recuperação enviado para seu e-mail!");
                   }}
-                  className="w-full text-right text-xs text-primary hover:underline"
+                  className="w-full text-right text-sm font-medium text-primary underline-offset-2 hover:underline"
                 >
                   Esqueci minha senha
                 </button>
@@ -252,7 +231,13 @@ const AuthPage = () => {
               </Button>
             </form>
 
-            <p className="mt-6 text-center text-xs text-muted-foreground">
+            {isLogin && (
+              <p className="mt-4 text-center text-sm text-foreground/80">
+                Primeiro acesso? Confira o convite enviado ao seu e-mail.
+              </p>
+            )}
+
+            <p className="mt-6 text-center text-sm text-foreground/70">
               Ao continuar, você concorda com nossos termos de uso e política de privacidade.
             </p>
           </motion.div>
