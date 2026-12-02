@@ -48,12 +48,11 @@ const features = [
 ];
 
 const benefits = [
-  "Cursos EAD e blended-learning",
-  "Operação assistida presencial",
-  "Gamificação com badges e ranking",
-  "Relatórios de progresso por empresa",
-  "Quizzes e avaliações automatizadas",
-  "Materiais complementares por aula",
+  { icon: BookOpen, text: "Conteúdos sobre as soluções Nexti." },
+  { icon: Layers, text: "Trilhas de aprendizagem organizadas." },
+  { icon: Play, text: "Videoaulas e demonstrações práticas." },
+  { icon: CheckCircle2, text: "Avaliações para verificar o aprendizado." },
+  { icon: BookOpen, text: "Materiais de apoio para consulta." },
 ];
 
 const fadeUp = {
@@ -190,20 +189,21 @@ const LandingPage = () => {
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
               <p className="text-xs font-bold uppercase tracking-widest text-primary">Sobre o Projeto</p>
               <h2 className="mt-3 font-display text-3xl font-bold text-foreground lg:text-4xl">
-                Uma universidade corporativa completa
+                Conhecimento para transformar a prática
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                O objetivo é que os alunos e usuários do sistema possam explorar ao máximo as funcionalidades 
-                das ferramentas desenvolvidas. Os cursos estão disponíveis em modalidade EAD e blended-learning, 
-                com videoaulas, capturas de tela, materiais de leitura e avaliações.
+                A Nexti Academy é o espaço de aprendizagem da Nexti, criado para ajudar clientes e colaboradores a desenvolver conhecimentos e utilizar nossas soluções com mais autonomia e eficiência.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+                Com cursos, videoaulas, tutoriais e materiais de apoio, conectamos o aprendizado aos desafios do dia a dia.
               </p>
             </motion.div>
           </div>
 
           <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {benefits.map((benefit, i) => (
+            {benefits.map(({ icon: Icon, text }, i) => (
               <motion.div
-                key={benefit}
+                key={text}
                 custom={i}
                 initial="hidden"
                 whileInView="visible"
@@ -211,8 +211,8 @@ const LandingPage = () => {
                 variants={fadeUp}
                 className="flex items-center gap-3 rounded-xl border border-border/50 bg-card p-4"
               >
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
-                <span className="text-sm font-medium text-foreground">{benefit}</span>
+                <Icon className="h-5 w-5 shrink-0 text-primary" />
+                <span className="text-sm font-medium text-foreground">{text}</span>
               </motion.div>
             ))}
           </div>
