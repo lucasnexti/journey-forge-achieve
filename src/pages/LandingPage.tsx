@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Play, BookOpen, Users, Award, Clock, ShieldCheck,
-  Layers, MessageCircle, RefreshCw, ArrowRight, CheckCircle2, Star
+  Layers, MessageCircle, RefreshCw, ArrowRight, CheckCircle2, Star, TrendingUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import heroImage from "@/assets/hero-universidade.jpg";
@@ -17,33 +17,33 @@ const stats = [
 const features = [
   {
     icon: Play,
-    title: "Videoaulas de Alta Qualidade",
-    description: "Conteúdo gravado por especialistas com capturas de tela, narração e animações.",
+    title: "Videoaulas práticas",
+    description: "Acompanhe demonstrações para utilizar as soluções Nexti no dia a dia.",
   },
   {
     icon: Layers,
-    title: "Trilhas Estruturadas",
-    description: "Cursos organizados em trilhas de aprendizado com progressão lógica.",
+    title: "Trilhas de aprendizagem",
+    description: "Desenvolva seus conhecimentos com cursos organizados por tema e objetivo.",
   },
   {
     icon: Award,
-    title: "Certificação Digital",
-    description: "Certificados com código de validação emitidos automaticamente após conclusão.",
+    title: "Certificados de conclusão",
+    description: "Consulte os certificados dos cursos concluídos, conforme os critérios de cada treinamento.",
   },
   {
     icon: Clock,
-    title: "Aprenda no Seu Ritmo",
-    description: "Disponível 24/7 em qualquer dispositivo. Pause e retome quando quiser.",
+    title: "Aprenda no seu ritmo",
+    description: "Acesse os conteúdos e organize seus estudos dentro do período da sua matrícula.",
   },
   {
-    icon: MessageCircle,
-    title: "Fórum de Discussão",
-    description: "Tire dúvidas e interaja com colegas e instrutores em cada aula.",
+    icon: BookOpen,
+    title: "Materiais de apoio",
+    description: "Consulte os materiais disponíveis para complementar o aprendizado.",
   },
   {
-    icon: ShieldCheck,
-    title: "Ambiente Seguro",
-    description: "Acesso controlado com autenticação e rastreamento completo de progresso.",
+    icon: TrendingUp,
+    title: "Acompanhe sua evolução",
+    description: "Visualize seu progresso e identifique os conteúdos que faltam concluir.",
   },
 ];
 
@@ -225,7 +225,7 @@ const LandingPage = () => {
           <div className="text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-primary">Funcionalidades</p>
             <h2 className="mt-3 font-display text-3xl font-bold text-foreground lg:text-4xl">
-              Tudo para uma experiência completa
+              Recursos para apoiar seu aprendizado
             </h2>
           </div>
           <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
