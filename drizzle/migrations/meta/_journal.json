@@ -295,6 +295,13 @@
       "when": 1795788991880,
       "tag": "0041_latest_membership_wins",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796231453715,
+      "tag": "0042_access_validity_windows",
+      "breakpoints": true
     }
   ]
 }

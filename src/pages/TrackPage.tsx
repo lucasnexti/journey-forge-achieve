@@ -1,3 +1,4 @@
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -68,6 +69,7 @@ const TrackPage = () => {
   const [loading, setLoading] = useState(true);
   const [profileName, setProfileName] = useState("Cooperado(a)");
   const [hasExam, setHasExam] = useState(false);
+  const { isMaster: isMasterUser } = useIsAdmin();
   const isPreview = new URLSearchParams(window.location.search).get("preview") === "1";
 
   const isLessonComplete = (lesson: LessonRow) => {
@@ -409,7 +411,8 @@ const TrackPage = () => {
     <AppLayout fullWidth>
       {isPreview && (
         <div className="mx-4 mt-3 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-foreground">
-          <strong>Modo Preview do administrador:</strong> você está vendo o curso como o aluno vê. Navegue pelos módulos, aulas, materiais e provas.
+          <strong>Modo Preview do administrador:</strong> você está vendo o curso como o aluno vê. Navegue pelos módulos, aulas, materiais e provas. Nada aqui conta como progresso.
+          {isMasterUser && <Link to="/admin/trilhas-gestao" className="ml-2 font-semibold text-primary underline">Editar curso, módulos e provas</Link>}
         </div>
       )}
       {/* ── Fixed progress bar at top ── */}

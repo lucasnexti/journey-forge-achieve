@@ -15,7 +15,10 @@ export function useTracks() {
         .select("id, title, description, category, cover_image_url, estimated_hours, is_active, order_index, prerequisite_track_id, lessons(id, duration), enrollments(id, status)")
         .eq("is_active", true)
         .order("order_index");
-      return data || [];
+      // Matrículas fora do prazo de acesso somem da área do aluno (o servidor também bloqueia o conteúdo)
+      const { data: blocked } = await supabase.rpc("my_blocked_track_ids");
+      const hidden = new Set(((blocked as string[] | null) || []).map(String));
+      return (data || []).filter((t) => !hidden.has(t.id));
     },
     staleTime: 5 * 60 * 1000,
   });

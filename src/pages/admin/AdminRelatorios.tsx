@@ -10,6 +10,7 @@ const reportViews = {
   td: lazy(() => import("./AdminRelatoriosTD")),
   progress: lazy(() => import("./AdminRelatorioProgresso")),
   environments: lazy(() => import("./AdminRelatoriosAmbientes")),
+  access: lazy(() => import("./AdminRelatorioAcessos")),
 } satisfies Record<AdminReportType, React.ComponentType<{ embedded?: boolean }>>;
 
 export default function AdminRelatorios() {
