@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import LoginIllustration from "@/components/auth/LoginIllustration";
+import nextiXSymbol from "@/assets/nexti-x-symbol.png.asset.json";
 import nextiLogo from "@/assets/nexti-logo-white.png.asset.json";
 
 const AuthPage = () => {
@@ -97,6 +98,7 @@ const AuthPage = () => {
       {/* Left panel — branding */}
       <div className="hidden lg:flex lg:w-[45%] xl:w-[50%] bg-gradient-nexti relative flex-col justify-between p-10 overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiPjxwYXRoIGQ9Ik0zNiAxOGMtOS45NDEgMC0xOCA4LjA1OS0xOCAxOHM4LjA1OSAxOCAxOCAxOCAxOC04LjA1OSAxOC0xOC04LjA1OS0xOC0xOC0xOHptMCAzMmMtNy43MzIgMC0xNC02LjI2OC0xNC0xNHM2LjI2OC0xNCAxNC0xNCAxNCA2LjI2OCAxNCAxNC02LjI2OCAxNC0xNCAxNHoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30" />
+        <img src={nextiXSymbol.url} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 w-[85%] max-w-[640px] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.08] brightness-0 invert" />
         
         <div className="relative z-10">
           <Link to="/" className="inline-flex items-center gap-2 text-primary-foreground/90 hover:text-primary-foreground hover:underline transition-colors text-base">
