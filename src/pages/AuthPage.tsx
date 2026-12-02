@@ -98,8 +98,9 @@ const AuthPage = () => {
       {/* Left panel — branding */}
       <div className="hidden lg:flex lg:w-[45%] xl:w-[50%] bg-gradient-nexti relative flex-col justify-between p-10 overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiPjxwYXRoIGQ9Ik0zNiAxOGMtOS45NDEgMC0xOCA4LjA1OS0xOCAxOHM4LjA1OSAxOCAxOCAxOCAxOC04LjA1OSAxOC0xOC04LjA1OS0xOC0xOC0xOHptMCAzMmMtNy43MzIgMC0xNC02LjI2OC0xNC0xNHM2LjI2OC0xNCAxNC0xNCAxNCA2LjI2OCAxNCAxNC02LjI2OCAxNC0xNCAxNHoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30" />
-        <img src={nextiXSymbol.url} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 w-[85%] max-w-[640px] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.08] brightness-0 invert" />
+        <img src={nextiXSymbol.url} alt="" aria-hidden="true" className="pointer-events-none absolute left-[8%] top-[24%] w-[85%] max-w-[680px] select-none opacity-[0.14] brightness-0 invert" />
         
+        <div className="pointer-events-none absolute right-[18%] top-[11%] grid grid-cols-6 gap-4" aria-hidden="true">{Array.from({ length: 30 }).map((_, i) => <span key={i} className="h-0.5 w-0.5 rounded-full bg-primary-foreground/60" />)}</div>
         <div className="relative z-10">
           <Link to="/" className="inline-flex items-center gap-2 text-primary-foreground/90 hover:text-primary-foreground hover:underline transition-colors text-base">
             <ArrowLeft className="h-4 w-4" />
@@ -126,7 +127,7 @@ const AuthPage = () => {
       </div>
 
       {/* Right panel — form */}
-      <div className="flex flex-1 flex-col bg-background">
+      <div className="flex flex-1 flex-col bg-muted/30">
         <div className="flex items-center justify-between p-4 lg:p-6">
           <Link to="/" className="flex items-center gap-2 lg:hidden">
             <img src={nextiLogo.url} alt="Nexti — Simples. Eficiente. Justo." width={1889} height={725} className="h-auto w-32 rounded bg-primary px-2 py-2" />
@@ -149,20 +150,20 @@ const AuthPage = () => {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="w-full max-w-sm"
+            className="w-full max-w-md"
           >
-            <div className="mb-8">
-              <h1 className="font-display text-2xl font-bold text-foreground">
+            <div className="mb-8 text-center">
+              <h1 className="font-display text-3xl xl:text-4xl font-bold text-foreground">
                 {isLogin ? "Acesse a Nexti Academy" : "Crie sua conta"}
               </h1>
-              <p className="mt-2 text-base text-foreground/75">
+              <p className="mt-3 text-lg font-medium text-foreground/70">
                 {isLogin
                   ? "Entre com seu e-mail e sua senha."
                   : "Preencha seus dados para começar sua jornada."}
               </p>
             </div>
 
-            <form onSubmit={isLogin ? handleLogin : handleSignup} className="space-y-4">
+            <form onSubmit={isLogin ? handleLogin : handleSignup} className="space-y-5">
               {!isLogin && (
                 <>
                   <div className="space-y-1.5">
@@ -187,12 +188,12 @@ const AuthPage = () => {
               )}
 
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-sm font-medium">E-mail *</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isLogin ? "Digite seu e-mail" : "seu@email.com"} required />
+                <Label htmlFor="email" className="text-base font-semibold">E-mail *</Label>
+                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isLogin ? "Digite seu e-mail" : "seu@email.com"} required className="h-12 bg-background text-base md:text-base" />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-sm font-medium">Senha *</Label>
+                <Label htmlFor="password" className="text-base font-semibold">Senha *</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -202,6 +203,7 @@ const AuthPage = () => {
                     placeholder={isLogin ? "Digite sua senha" : "Mínimo 8 caracteres"}
                     required
                     minLength={isLogin ? undefined : 8}
+                    className="h-12 bg-background pr-11 text-base md:text-base"
                   />
                   <button
                     type="button"
@@ -209,7 +211,7 @@ const AuthPage = () => {
                     aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
                 </div>
 {!isLogin && <PasswordChecklist password={password} />}
@@ -226,24 +228,24 @@ const AuthPage = () => {
                     if (error) toast.error(error.message);
                     else toast.success("Link de recuperação enviado para seu e-mail!");
                   }}
-                  className="w-full text-right text-sm font-medium text-primary underline-offset-2 hover:underline"
+                  className="w-full text-right text-base font-semibold text-primary underline-offset-2 hover:underline"
                 >
                   Esqueci minha senha
                 </button>
               )}
 
-              <Button type="submit" disabled={loading} className="w-full h-11 bg-gradient-nexti text-primary-foreground hover:opacity-90 font-semibold">
+              <Button type="submit" disabled={loading} className="w-full h-12 bg-primary text-lg text-primary-foreground hover:bg-primary/90 font-semibold">
                 {loading ? "Aguarde..." : isLogin ? "Entrar" : "Criar Conta"}
               </Button>
             </form>
 
             {isLogin && (
-              <p className="mt-4 text-center text-sm text-foreground/80">
+              <p className="mx-auto mt-6 max-w-xs text-center text-base text-foreground/75">
                 Primeiro acesso? Confira o convite enviado ao seu e-mail.
               </p>
             )}
 
-            <p className="mt-8 flex items-center justify-center gap-4 text-sm text-foreground/70">
+            <p className="mt-10 flex items-center justify-center gap-5 text-base text-foreground/70">
               <span className="underline underline-offset-4">Termos de uso</span>
               <span aria-hidden="true">|</span>
               <span className="underline underline-offset-4">Política de privacidade</span>
