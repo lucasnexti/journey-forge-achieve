@@ -17,35 +17,57 @@ const ResetPasswordPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [isRecovery, setIsRecovery] = useState(false);
-
+  const [status, setStatus] = useState<"checking" | "ready" | "invalid">("checking");
   const [linkError, setLinkError] = useState<string | null>(null);
   const [isInvite, setIsInvite] = useState(false);
 
   useEffect(() => {
-    // Accept both recovery and invite links (invites arrive with type=invite)
-    const hash = window.location.hash;
-    const params = new URLSearchParams(hash.replace(/^#/, "") || window.location.search);
-    const errCode = params.get("error_code") || new URLSearchParams(window.location.search).get("error_code");
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const searchParams = new URLSearchParams(window.location.search);
+    const storedType = sessionStorage.getItem("nexti_auth_link_type");
+    const storedError = sessionStorage.getItem("nexti_auth_link_error");
+    const type = hashParams.get("type") || searchParams.get("type") || storedType;
+    const errCode = hashParams.get("error_code") || searchParams.get("error_code") || storedError;
+    const invite = type === "invite";
+    setIsInvite(invite);
+
     if (errCode) {
+      sessionStorage.removeItem("nexti_auth_link_error");
       setLinkError(
-        errCode === "otp_expired"
-          ? "Este link de acesso expirou ou já foi utilizado. Peça ao administrador da plataforma para enviar um novo convite."
-          : "Não foi possível validar este link de acesso. Peça ao administrador um novo convite."
+        invite
+          ? "Este link de ativação expirou ou já foi utilizado. Peça ao administrador da plataforma um novo convite."
+          : errCode === "otp_expired"
+            ? "Este link de recuperação de senha expirou ou já foi utilizado. Solicite um novo link pela opção “Esqueci minha senha”."
+            : "Não foi possível validar este link de recuperação de senha. Solicite um novo link pela opção “Esqueci minha senha”."
       );
+      setStatus("invalid");
+      return;
     }
-    if (hash.includes("type=recovery")) setIsRecovery(true);
-    if (hash.includes("type=invite")) { setIsInvite(true); setIsRecovery(true); }
+
+    let settled = false;
+    const markReady = () => { if (!settled) { settled = true; setStatus("ready"); } };
+    const markInvalid = () => {
+      if (settled) return;
+      settled = true;
+      setLinkError(invite
+        ? "Não foi possível validar este link de ativação. Peça ao administrador da plataforma um novo convite."
+        : "Não foi possível validar este link de recuperação de senha. Ele pode ter expirado ou já ter sido utilizado. Solicite um novo link pela opção “Esqueci minha senha”.");
+      setStatus("invalid");
+    };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY") setIsRecovery(true);
-      if (event === "SIGNED_IN" && session && window.location.hash.includes("type=invite")) {
-        setIsInvite(true);
-        setIsRecovery(true);
-      }
+      if (event === "PASSWORD_RECOVERY" && session) markReady();
+      else if (event === "SIGNED_IN" && session && (type === "recovery" || type === "invite")) markReady();
     });
 
-    return () => subscription.unsubscribe();
+    // Wait for the auth client to finish processing the link before deciding.
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session && (type === "recovery" || type === "invite")) markReady();
+      else if (!type) markInvalid();
+    });
+    const timer = window.setTimeout(markInvalid, 8000);
+
+    return () => { subscription.unsubscribe(); window.clearTimeout(timer); };
   }, []);
 
   const handleReset = async (e: React.FormEvent) => {
@@ -64,21 +86,42 @@ const ResetPasswordPage = () => {
     if (error) {
       toast.error(error.message);
     } else {
+      sessionStorage.removeItem("nexti_auth_link_type");
       setSuccess(true);
-      toast.success("Senha atualizada com sucesso!");
-      setTimeout(() => navigate("/dashboard"), 2000);
+      if (isInvite) {
+        toast.success("Senha criada com sucesso!");
+        setTimeout(() => navigate("/dashboard"), 2000);
+      } else {
+        toast.success("Senha alterada com sucesso! Entre com sua nova senha.");
+        await supabase.auth.signOut();
+        setTimeout(() => navigate("/auth"), 2500);
+      }
     }
     setLoading(false);
   };
 
-  if (!isRecovery) {
+  if (status === "checking") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        <div className="text-center space-y-3">
+          <KeyRound className="h-12 w-12 text-primary mx-auto animate-pulse" />
+          <p className="text-sm text-muted-foreground">Validando seu link...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "invalid") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="text-center space-y-4">
           <KeyRound className="h-12 w-12 text-muted-foreground mx-auto" />
-          <h1 className="font-display text-xl font-bold text-foreground">Link inválido ou expirado</h1>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto">{linkError ?? "Solicite um novo link de recuperação de senha ou peça ao administrador um novo convite."}</p>
-          <Button onClick={() => navigate("/auth")} variant="outline">Voltar ao login</Button>
+          <h1 className="font-display text-xl font-bold text-foreground">{isInvite ? "Link de ativação inválido" : "Link de recuperação inválido ou expirado"}</h1>
+          <p className="text-sm text-muted-foreground max-w-sm mx-auto">{linkError}</p>
+          <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            {!isInvite && <Button onClick={() => navigate("/auth")}>Solicitar novo link</Button>}
+            <Button onClick={() => navigate("/auth")} variant="outline">Voltar ao login</Button>
+          </div>
         </div>
       </div>
     );
@@ -89,8 +132,8 @@ const ResetPasswordPage = () => {
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center space-y-4">
           <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto" />
-          <h1 className="font-display text-xl font-bold text-foreground">Senha atualizada!</h1>
-          <p className="text-sm text-muted-foreground">Redirecionando...</p>
+          <h1 className="font-display text-xl font-bold text-foreground">{isInvite ? "Senha criada!" : "Senha alterada com sucesso!"}</h1>
+          <p className="text-sm text-muted-foreground">{isInvite ? "Redirecionando..." : "Entre com sua nova senha."}</p>
         </motion.div>
       </div>
     );
@@ -108,8 +151,8 @@ const ResetPasswordPage = () => {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mb-3">
               <KeyRound className="h-6 w-6 text-primary" />
             </div>
-            <h1 className="font-display text-xl font-bold text-foreground">Nova Senha</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Digite sua nova senha abaixo.</p>
+            <h1 className="font-display text-xl font-bold text-foreground">{isInvite ? "Crie sua senha" : "Crie sua nova senha"}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Siga as regras abaixo para criar uma senha segura.</p>
           </div>
 
           <form onSubmit={handleReset} className="space-y-4">
@@ -127,6 +170,7 @@ const ResetPasswordPage = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
@@ -137,7 +181,7 @@ const ResetPasswordPage = () => {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="confirm-password" className="text-sm font-medium">Confirmar senha *</Label>
+              <Label htmlFor="confirm-password" className="text-sm font-medium">Confirme sua nova senha *</Label>
               <Input
                 id="confirm-password"
                 type={showPassword ? "text" : "password"}
@@ -150,7 +194,7 @@ const ResetPasswordPage = () => {
             </div>
 
             <Button type="submit" disabled={loading} className="w-full h-11 bg-gradient-nexti text-primary-foreground hover:opacity-90 font-semibold">
-              {loading ? "Salvando..." : isInvite ? "Criar senha e acessar" : "Redefinir Senha"}
+              {loading ? "Salvando..." : isInvite ? "Criar senha e acessar" : "Salvar nova senha"}
             </Button>
           </form>
         </div>

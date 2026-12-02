@@ -25,6 +25,20 @@
 
   <body>
     <div id="root"></div>
+    <script>
+      // Record the auth-link type before the auth client consumes and clears the URL (never stores tokens).
+      (function () {
+        try {
+          if (location.pathname !== "/reset-password") return;
+          var p = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+          var q = new URLSearchParams(location.search);
+          var t = p.get("type") || q.get("type");
+          var e = p.get("error_code") || q.get("error_code");
+          if (t === "recovery" || t === "invite") sessionStorage.setItem("nexti_auth_link_type", t);
+          if (e) sessionStorage.setItem("nexti_auth_link_error", e);
+        } catch (_) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
