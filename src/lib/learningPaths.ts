@@ -13,7 +13,6 @@ export function validatePath(data: { name: string; description: string; status: 
   const errors: Record<string,string> = {};
   if (!data.name.trim()) errors.name = 'Informe o nome da trilha.';
   if (!data.description.trim()) errors.description = 'Informe a descrição da trilha.';
-  if (data.status === 'published' && !data.courses.length) errors.courses = 'Adicione pelo menos um curso antes de publicar.';
   if (new Set(data.courses.map(c => c.track_id)).size !== data.courses.length) errors.courses = 'Não repita um curso na mesma trilha.';
   if (data.categories.some(c => !c.trim()) || new Set(data.categories).size !== data.categories.length) errors.categories = 'Use nomes de categorias únicos e não vazios.';
   return errors;
