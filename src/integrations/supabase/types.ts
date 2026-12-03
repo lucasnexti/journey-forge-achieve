@@ -3578,6 +3578,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      access_request_course_available: {
+        Args: { _track: string }
+        Returns: boolean
+      }
       access_request_manager: {
         Args: Record<PropertyKey, never>
         Returns: boolean

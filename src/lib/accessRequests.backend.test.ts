@@ -2,6 +2,18 @@ import { describe,it,expect } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 const client=createClient(import.meta.env.VITE_SUPABASE_URL,import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 describe('Regras públicas de solicitações no servidor',()=>{
+ it('não disponibiliza um curso inexistente no catálogo público',async()=>{
+  const {data,error}=await client.rpc('access_request_course_available',{_track:'00000000-0000-4000-8000-000000000000'});
+  expect(error).toBeNull();expect(data).toBe(false);
+ });
+ it('retorna somente cursos elegíveis no catálogo público',async()=>{
+  const {data,error}=await client.from('access_request_catalog').select('track_id');
+  expect(error).toBeNull();expect(data).toHaveLength(18);
+  for(const course of data??[]){
+   const result=await client.rpc('access_request_course_available',{_track:course.track_id});
+   expect(result.error).toBeNull();expect(result.data).toBe(true);
+  }
+ });
  it('oferece exatamente os 18 cursos permitidos da Jornada',async()=>{
   const {data,error}=await client.from('access_request_catalog').select('title').order('position');
   expect(error).toBeNull();

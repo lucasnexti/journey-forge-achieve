@@ -337,6 +337,13 @@
       "when": 1796304719866,
       "tag": "0047_preserve_existing_path_edits_with_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796305228259,
+      "tag": "0048_restrict_access_request_catalog_visibility",
+      "breakpoints": true
     }
   ]
 }
