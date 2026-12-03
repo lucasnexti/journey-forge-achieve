@@ -92,4 +92,4 @@
 - [x] Respostas didáticas, recomendações verificadas e tratamento de divergências, preservando permissões e experiência
 - [x] 38 testes aprovados; perguntas reais com resposta e recomendação verificadas no serviço; sessão inválida bloqueada; funções implantadas
 - [ ] Abrir recomendação na interface autenticada — bloqueado: sessão Master exige código MFA; proteção preservada
-- [ ] Referências públicas da Wiki — aguardam decisão da Aline; regra anterior preservada até resposta
+- [x] Referências da Wiki — decisão: usar Wiki e Nexti na Prática juntos nas respostas; links mostrados só dos conteúdos do Nexti na Prática e manuais
