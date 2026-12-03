@@ -10,6 +10,9 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminRoute from "@/components/AdminRoute";
 import ResearchRoute from "@/components/ResearchRoute";
+import AccessRequestRoute from "@/components/access-requests/AccessRequestRoute";
+const AccessRequestPage = lazy(() => import("./pages/AccessRequestPage"));
+const AdminAccessRequests = lazy(() => import("./pages/admin/AdminAccessRequests"));
 
 // Eagerly loaded (critical path)
 import LandingPage from "./pages/LandingPage";
@@ -93,6 +96,8 @@ const App = () => (
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/solicitar-acesso" element={<AccessRequestPage />} />
+              <Route path="/admin/solicitacoes-acesso" element={<AccessRequestRoute><AdminAccessRequests /></AccessRequestRoute>} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/verificar/:code?" element={<VerifyCertificatePage />} />
               <Route path="/validar-certificado/:code?" element={<VerifyCertificatePage />} />

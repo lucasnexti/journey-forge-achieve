@@ -309,6 +309,34 @@
       "when": 1796300995279,
       "tag": "0043_allow_empty_learning_paths",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796304238501,
+      "tag": "0044_access_request_approval_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796304322409,
+      "tag": "0045_access_request_permission_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796304564196,
+      "tag": "0046_access_request_visible_course_gate",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796304719866,
+      "tag": "0047_preserve_existing_path_edits_with_approval",
+      "breakpoints": true
     }
   ]
 }

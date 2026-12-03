@@ -28,8 +28,11 @@ const schema = z.object({
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  const url = Deno.env.get("SUPABASE_URL")!;
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!url || !serviceKey || !anonKey) return json({ error: "Serviço indisponível" }, 503);
+  const admin = createClient(url, serviceKey);
 
   // Only authenticated admins may invite users
   const token = req.headers.get("Authorization")?.replace("Bearer ", "");
@@ -47,6 +50,11 @@ Deno.serve(async (req) => {
 
   const { data: callerRoles } = await admin.from("user_roles").select("role").eq("user_id", callerId);
   const isMaster = (callerRoles ?? []).some((r) => r.role === "master");
+  if (isMaster) {
+    const caller = createClient(url, anonKey, { global: { headers: { Authorization: `Bearer ${token}` } } });
+    const { data: verifiedMaster, error: mfaError } = await caller.rpc("is_master");
+    if (mfaError || verifiedMaster !== true) return json({ error: "Confirme a verificação em duas etapas antes de aprovar um cadastro." }, 403);
+  }
   const { data: callerMembership } = await admin.from("learning_company_memberships")
     .select("company_id, role").eq("user_id", callerId).is("revoked_at", null).maybeSingle();
   const companyId = isMaster && body.company_id ? body.company_id : callerMembership?.company_id;
@@ -87,9 +95,10 @@ Deno.serve(async (req) => {
   }
 
   const newId = data.user.id;
-  await admin.from("profiles").update({
-    nome: body.nome, email: body.email, empresa: body.empresa || null, cargo: body.cargo || null, is_active: true,
+  const { error: approvalError } = await admin.from("profiles").update({
+    nome: body.nome, email: body.email, empresa: body.empresa || null, cargo: body.cargo || null, is_active: true, application_access_status: "approved",
   }).eq("user_id", newId);
+  if (approvalError) return json({ error: "O convite foi criado, mas a aprovação não foi concluída." }, 500);
 
   await admin.from("user_roles").delete().eq("user_id", newId).in("role", ["admin", "moderator", "user"]);
   await admin.from("user_roles").insert({ user_id: newId, role: body.role });

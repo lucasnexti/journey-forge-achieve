@@ -77,3 +77,11 @@
 # Roadmap — Certificado no LinkedIn
 - [x] Convite "Parabéns por mais essa conquista!" com texto editável na conclusão do curso e em "Meus Certificados"
 - [x] Botão abre o LinkedIn para revisão (sem publicar sozinho), copia o texto e inclui o link de validação do certificado
+
+# Roadmap — Solicitações de acesso
+- [x] Formulário público limitado aos 18 cursos da Jornada; envio real de teste ficou Pendente com zero contas e dois lembretes bloqueados
+- [x] Solicitações pendentes, análise e cursos aprovados no servidor, sem duplicatas
+- [x] Painel de solicitações e proteção das liberações das três trilhas restritas
+- [x] 17 testes aprovados; campos obrigatórios, lista exata, dados privados, envio, duplicata, recusa no servidor, curso fora da Jornada e sessão inválida; recuperação oferece solicitação sem revelar cadastros
+- [ ] Aprovação completa pelo painel — bloqueado: sessão Master exige código MFA; não contornar
+- [ ] Lembretes para universidade@nexti.com e aline.rodriguez@nexti.com — bloqueado: domínio de envio não configurado

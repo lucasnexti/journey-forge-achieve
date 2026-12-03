@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BookOpen, BarChart3, LogOut, Shield, User, Menu, X, Sun, Moon, Coins, Library, Zap , BookMarked } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useAccessRequestManager } from "@/hooks/useAccessRequestManager";
 import { useTheme } from "@/hooks/useTheme";
 import NotificationBell from "@/components/NotificationBell";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -13,12 +14,14 @@ const MobileHeader = () => {
   const navigate = useNavigate();
   const { signOut, user } = useAuth();
   const { canAccessAdmin: isAdmin } = useIsAdmin();
+  const requests = useAccessRequestManager();
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const links = [
     { to: "/dashboard", label: "Cursos", icon: BookOpen },
     { to: "/minhas-trilhas", label: "Minhas trilhas", icon: Library },
+    ...(requests.allowed ? [{to:"/admin/solicitacoes-acesso",label:"Solicitações de acesso",icon:Shield}] : []),
     ...(isAdmin ? [{ to: "/admin/trilhas", label: "Gerenciar trilhas", icon: Library }] : []),
     ...(isAdmin && location.pathname.startsWith("/admin") ? [{ to: "/admin/relatorios", label: "Relatórios", icon: BarChart3 }] : []),
     { to: "/loja", label: "Loja", icon: Coins },

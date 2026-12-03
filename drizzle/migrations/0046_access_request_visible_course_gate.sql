@@ -1,0 +1,8 @@
+CREATE OR REPLACE FUNCTION public.my_blocked_track_ids() RETURNS SETOF uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+ SELECT t.id FROM public.tracks t WHERE EXISTS(SELECT 1 FROM public.access_request_accounts WHERE user_id=auth.uid()) AND NOT public.learning_course_access(t.id,auth.uid())
+ UNION SELECT e.track_id FROM public.enrollments e WHERE e.user_id=auth.uid() AND NOT public.learning_course_access(e.track_id,auth.uid()); $$;
+CREATE OR REPLACE FUNCTION public.learning_path_authorized(_path uuid,_user uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+ SELECT _user IS NOT NULL AND EXISTS(SELECT 1 FROM learning_path_grants g WHERE g.path_id=_path AND g.revoked_at IS NULL AND access_window_ok(g.access_starts_at,g.access_expires_at) AND (g.user_id=_user OR EXISTS(SELECT 1 FROM learning_company_memberships m WHERE m.user_id=_user AND m.company_id=g.company_id AND m.revoked_at IS NULL))) AND EXISTS(SELECT 1 FROM profiles WHERE user_id=_user AND coalesce(is_active,true) AND application_access_status='approved'); $$;
+CREATE POLICY request_account_track_gate ON public.tracks AS RESTRICTIVE FOR SELECT TO authenticated USING(
+ EXISTS(SELECT 1 FROM public.profiles p WHERE p.user_id=auth.uid() AND p.application_access_status='approved') AND
+ (NOT EXISTS(SELECT 1 FROM public.access_request_accounts a WHERE a.user_id=auth.uid()) OR public.learning_course_access(id,auth.uid())));

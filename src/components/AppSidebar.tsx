@@ -3,6 +3,7 @@ import { BookOpen, BarChart3, LogOut, Shield, ClipboardList, User, Sun, Moon, Co
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useResearchPermissions } from "@/hooks/useResearchPermissions";
+import { useAccessRequestManager } from "@/hooks/useAccessRequestManager";
 import { useTheme } from "@/hooks/useTheme";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useProfile } from "@/hooks/useDashboardData";
@@ -71,6 +72,7 @@ export function AppSidebar() {
   const { data: profile } = useProfile();
   const { canAccessAdmin: isAdmin } = useIsAdmin();
   const research = useResearchPermissions();
+  const requests = useAccessRequestManager();
   const { theme, toggleTheme } = useTheme();
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
@@ -150,6 +152,7 @@ export function AppSidebar() {
                 );
               })}
 
+              {requests.allowed && <SidebarMenuItem><SidebarMenuButton asChild tooltip={collapsed ? "Solicitações de acesso" : undefined}><Link to="/admin/solicitacoes-acesso" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground"><ClipboardList className="h-4 w-4"/>{!collapsed && <span>Solicitações de acesso</span>}</Link></SidebarMenuButton></SidebarMenuItem>}
               {isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton

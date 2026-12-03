@@ -13,12 +13,16 @@ import { motion } from "framer-motion";
 import LoginIllustration from "@/components/auth/LoginIllustration";
 import nextiXSymbol from "@/assets/nexti-x-symbol.png.asset.json";
 import nextiLogo from "@/assets/nexti-logo-white.png.asset.json";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { z } from "zod";
 
 const AuthPage = () => {
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [recoveryNotice, setRecoveryNotice] = useState(false);
+  const [recovering, setRecovering] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -221,13 +225,18 @@ const AuthPage = () => {
                 <button
                   type="button"
                   onClick={async () => {
-                    if (!email.trim()) { toast.error("Informe seu e-mail primeiro."); return; }
-                    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                    const parsed = z.string().trim().email().max(255).safeParse(email);
+                    if (!parsed.success) { toast.error("Informe um e-mail válido primeiro."); return; }
+                    if (recovering) return;
+                    setRecovering(true);
+                    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
                       redirectTo: `${window.location.origin}/reset-password`,
                     });
                     if (error) toast.error(error.message);
-                    else toast.success("Link de recuperação enviado para seu e-mail!");
+                    else setRecoveryNotice(true);
+                    setRecovering(false);
                   }}
+                  disabled={recovering}
                   className="w-full text-right text-base font-semibold text-primary underline-offset-2 hover:underline"
                 >
                   Esqueci minha senha
@@ -240,9 +249,9 @@ const AuthPage = () => {
             </form>
 
             {isLogin && (
-              <p className="mx-auto mt-6 max-w-xs text-center text-base text-foreground/75">
+              <div className="mx-auto mt-6 max-w-xs text-center text-base text-foreground/75"><p>
                 Primeiro acesso? Confira o convite enviado ao seu e-mail.
-              </p>
+              </p><Button variant="link" asChild className="mt-2"><Link to="/solicitar-acesso">Solicitar acesso</Link></Button></div>
             )}
 
             <p className="mt-10 flex items-center justify-center gap-5 text-base text-foreground/70">
@@ -253,6 +262,7 @@ const AuthPage = () => {
           </motion.div>
         </div>
       </div>
+      <Dialog open={recoveryNotice} onOpenChange={setRecoveryNotice}><DialogContent><DialogHeader><DialogTitle>Recuperação de senha</DialogTitle><DialogDescription>Se este e-mail possui cadastro, você receberá um link para recuperar sua senha. Caso ainda não tenha acesso à Nexti Academy, solicite a aprovação da equipe responsável.</DialogDescription></DialogHeader><Button asChild><Link to={`/solicitar-acesso?email=${encodeURIComponent(email.trim().slice(0,255))}`}>Solicitar acesso</Link></Button><Button variant="outline" onClick={()=>setRecoveryNotice(false)}>Voltar ao login</Button></DialogContent></Dialog>
     </div>
   );
 };

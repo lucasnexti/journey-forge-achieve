@@ -14,6 +14,200 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_course_grants: {
+        Row: {
+          granted_at: string
+          granted_by: string
+          track_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by: string
+          track_id: string
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_course_grants_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      access_request_accounts: {
+        Row: {
+          request_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          request_id: string
+          user_id: string
+        }
+        Update: {
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_request_accounts_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "access_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      access_request_catalog: {
+        Row: {
+          position: number
+          title: string
+          track_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          position: number
+          title: string
+          track_id: string
+        }
+        Update: {
+          position?: number
+          title?: string
+          track_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_request_catalog_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: true
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      access_request_email_jobs: {
+        Row: {
+          created_at: string
+          id: string
+          last_error: string | null
+          recipient: string
+          request_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          recipient: string
+          request_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          recipient?: string
+          request_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_request_email_jobs_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "access_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      access_request_rate_limits: {
+        Row: {
+          attempts: number
+          fingerprint: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          fingerprint: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          fingerprint?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      access_requests: {
+        Row: {
+          approved_courses: string[]
+          company_id: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          last_error: string | null
+          phone: string
+          processing_at: string | null
+          requested_courses: string[]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string | null
+          workplace: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_courses?: string[]
+          company_id?: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          last_error?: string | null
+          phone: string
+          processing_at?: string | null
+          requested_courses: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string | null
+          workplace: string
+        }
+        Update: {
+          approved_courses?: string[]
+          company_id?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          last_error?: string | null
+          phone?: string
+          processing_at?: string | null
+          requested_courses?: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string | null
+          workplace?: string
+        }
+        Relationships: []
+      }
       ai_assistant_feedback: {
         Row: {
           created_at: string
@@ -1046,6 +1240,7 @@ export type Database = {
           description: string
           id: string
           name: string
+          named_approval_required: boolean
           progression: string
           status: string
           updated_at: string
@@ -1059,6 +1254,7 @@ export type Database = {
           description: string
           id?: string
           name: string
+          named_approval_required?: boolean
           progression?: string
           status?: string
           updated_at?: string
@@ -1071,6 +1267,7 @@ export type Database = {
           description?: string
           id?: string
           name?: string
+          named_approval_required?: boolean
           progression?: string
           status?: string
           updated_at?: string
@@ -1642,6 +1839,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          application_access_status: string
           avatar_url: string | null
           cargo: string | null
           cpf: string | null
@@ -1663,6 +1861,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          application_access_status?: string
           avatar_url?: string | null
           cargo?: string | null
           cpf?: string | null
@@ -1683,6 +1882,7 @@ export type Database = {
           workplace_empresa?: string | null
         }
         Update: {
+          application_access_status?: string
           avatar_url?: string | null
           cargo?: string | null
           cpf?: string | null
@@ -3009,6 +3209,7 @@ export type Database = {
           instructor: string | null
           is_active: boolean | null
           learning_path_restricted: boolean
+          named_approval_required: boolean
           order_index: number | null
           prerequisite_track_id: string | null
           published_at: string | null
@@ -3027,6 +3228,7 @@ export type Database = {
           instructor?: string | null
           is_active?: boolean | null
           learning_path_restricted?: boolean
+          named_approval_required?: boolean
           order_index?: number | null
           prerequisite_track_id?: string | null
           published_at?: string | null
@@ -3044,6 +3246,7 @@ export type Database = {
           instructor?: string | null
           is_active?: boolean | null
           learning_path_restricted?: boolean
+          named_approval_required?: boolean
           order_index?: number | null
           prerequisite_track_id?: string | null
           published_at?: string | null
@@ -3370,6 +3573,23 @@ export type Database = {
       }
     }
     Functions: {
+      access_named_approver: { Args: { _user: string }; Returns: boolean }
+      access_release_options: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      access_request_manager: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      access_request_rate_limit: {
+        Args: { _fingerprint: string }
+        Returns: boolean
+      }
+      access_track_requires_named: {
+        Args: { _track: string }
+        Returns: boolean
+      }
       access_window_ok: { Args: { _e: string; _s: string }; Returns: boolean }
       admin_adjust_coins: {
         Args: {
@@ -3454,6 +3674,10 @@ export type Database = {
         Returns: number
       }
       exam_track: { Args: { _e: string }; Returns: string }
+      finalize_access_request: {
+        Args: { _id: string; _user: string }
+        Returns: undefined
+      }
       gamification_fraud_report: { Args: { _days?: number }; Returns: Json }
       get_kb_quiz_questions: {
         Args: { _module_ids: string[] }
@@ -3547,6 +3771,10 @@ export type Database = {
       my_environment: { Args: Record<PropertyKey, never>; Returns: Json }
       quiz_track: { Args: { _q: string }; Returns: string }
       redeem_reward: { Args: { _reward_id: string }; Returns: Json }
+      release_access_courses: {
+        Args: { _courses: string[]; _user: string }
+        Returns: undefined
+      }
       replace_notion_chunks: {
         Args: {
           _chunks: Json
@@ -3658,6 +3886,15 @@ export type Database = {
         Args: { _answers: Json; _token: string }
         Returns: Json
       }
+      review_access_request: {
+        Args: {
+          _courses?: string[]
+          _decision: string
+          _id: string
+          _note?: string
+        }
+        Returns: Json
+      }
       save_knowledge_base: {
         Args: { _dados: Json; _expected: string; _id: string }
         Returns: string
@@ -3721,6 +3958,7 @@ export type Database = {
         Args: { _module_id?: string; _track_id: string }
         Returns: Json
       }
+      submit_access_request: { Args: { _data: Json }; Returns: undefined }
       submit_exam_attempt: {
         Args: { _answers: Json; _duration_seconds: number; _exam_id: string }
         Returns: Json

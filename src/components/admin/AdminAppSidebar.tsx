@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useProfile } from "@/hooks/useDashboardData";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useResearchPermissions } from "@/hooks/useResearchPermissions";
+import { useAccessRequestManager } from "@/hooks/useAccessRequestManager";
 import { cn } from "@/lib/utils";
 import {
   Sidebar,
@@ -105,6 +106,7 @@ export function AdminAppSidebar() {
   const collapsed = state === "collapsed";
   const { isAdmin, isMaster, isCompanyAdmin } = useIsAdmin();
   const research = useResearchPermissions();
+  const requests = useAccessRequestManager();
   // Master: tudo + Ambientes. Admin Nexti: tudo. Admin de ambiente (cliente): só cursos e colaboradores.
   // Quem tem só acesso a Pesquisas (sem ser administrador) vê apenas esse menu
   const groups = isMaster
@@ -140,7 +142,7 @@ export function AdminAppSidebar() {
           )}
         </div>
 
-        {groups.map((group) => (
+        {[...groups, ...(requests.allowed ? [{label:"Acesso",items:[{to:"/admin/solicitacoes-acesso",label:"Solicitações de acesso",icon:UserPlus}]}] : [])].map((group) => (
           <SidebarGroup key={group.label}>
             {!collapsed && (
               <SidebarGroupLabel className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
