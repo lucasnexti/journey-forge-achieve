@@ -72,7 +72,8 @@
 - [x] Desvincular o Notion (função, telas, textos, regras)
 - [x] Sincronização do Wiki: coleções e documentos, hierarquia, incremental, remoções, registro e falhas, automática de hora em hora
 - [x] Assistente usa o Wiki só como apoio (nunca citado nem indicado como manual)
-- [ ] Testar com o Wiki real — bloqueado: falta a chave de acesso (API) do Wiki
+- [x] Conexão real com a Wiki confirmada; inventário em lotes corrigido e primeira importação com 49 documentos e 251 trechos, sem falhas
+- [ ] Importação integral da Wiki — 14.564 documentos aguardam próximas sincronizações incrementais; avaliar restringir a conta da integração às coleções oficiais necessárias
 
 # Roadmap — Certificado no LinkedIn
 - [x] Convite "Parabéns por mais essa conquista!" com texto editável na conclusão do curso e em "Meus Certificados"
@@ -85,3 +86,10 @@
 - [x] 17 testes aprovados; campos obrigatórios, lista exata, dados privados, envio, duplicata, recusa no servidor, curso fora da Jornada e sessão inválida; recuperação oferece solicitação sem revelar cadastros
 - [ ] Aprovação completa pelo painel — bloqueado: sessão Master exige código MFA; não contornar
 - [ ] Lembretes para universidade@nexti.com e aline.rodriguez@nexti.com — bloqueado: domínio de envio não configurado
+
+# Roadmap — Evolução do assistente inteligente
+- [x] Recuperação complementar da Wiki e dos conteúdos publicados do Nexti na Prática, com prioridade por intenção; busca textual existente reaproveitada, sem nova busca vetorial
+- [x] Respostas didáticas, recomendações verificadas e tratamento de divergências, preservando permissões e experiência
+- [x] 38 testes aprovados; perguntas reais com resposta e recomendação verificadas no serviço; sessão inválida bloqueada; funções implantadas
+- [ ] Abrir recomendação na interface autenticada — bloqueado: sessão Master exige código MFA; proteção preservada
+- [ ] Referências públicas da Wiki — aguardam decisão da Aline; regra anterior preservada até resposta

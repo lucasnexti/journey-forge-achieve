@@ -7,6 +7,7 @@ import { z } from "npm:zod@3";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { WikiError, WIKI_URL, wikiClient, type Wiki } from "./wiki.ts";
 import { moduleForCollection, wikiPassages } from "./wiki-text.ts";
+import { prepareWikiRow } from "./wiki-structure.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -131,25 +132,20 @@ async function syncWiki(db: SupabaseClient, userId: string | null) {
 
   // 2. Save the structure. New items enter approved for customers; an admin's later review is kept.
   const { data: existing, error: exErr } = await db.from("notion_sources")
-    .select("id,page_id,title,status,removed_at,chunk_count,synced_edited_time").eq("provider", "wiki");
+    .select("id,page_id,title,status,audience,module,removed_at,chunk_count,synced_edited_time").eq("provider", "wiki");
   if (exErr) return await finish("failed", { error: exErr.message });
   const byPage = new Map((existing ?? []).map((e) => [e.page_id, e]));
   const ids = new Map<string, { id: string; status: string; chunk_count: number; synced_edited_time: string | null }>();
-  for (const n of nodes.values()) {
-    const d = n.doc_id ? docs.get(n.doc_id) : null;
-    const base = { title: n.title, url: n.url, parent_page_id: n.parent_page_id, kind: n.kind, depth: n.depth, position: n.position,
-      notion_last_edited: d?.updatedAt ?? null, removed_at: null };
-    const ex = byPage.get(n.page_id);
-    if (ex) {
-      const { error } = await db.from("notion_sources").update(base).eq("id", ex.id);
-      if (error) { failures.push({ title: n.title, error: error.message }); continue; }
-      ids.set(n.page_id, { id: ex.id, status: ex.status, chunk_count: ex.chunk_count, synced_edited_time: ex.synced_edited_time });
-    } else {
-      const { data, error } = await db.from("notion_sources").insert({ ...base, provider: "wiki", page_id: n.page_id,
-        status: "approved", audience: "clientes", module: n.module }).select("id").single();
-      if (error || !data) { failures.push({ title: n.title, error: error?.message ?? "falha ao salvar" }); continue; }
-      ids.set(n.page_id, { id: data.id, status: "approved", chunk_count: 0, synced_edited_time: null });
+  // Hundreds of individual inventory writes exhausted the execution window before reading a single document.
+  const inventory = [...nodes.values()].map(n => prepareWikiRow(n, (n.doc_id ? docs.get(n.doc_id)?.updatedAt : null) ?? null, byPage.get(n.page_id), crypto.randomUUID()));
+  for (let offset = 0; offset < inventory.length; offset += 100) {
+    const batch = inventory.slice(offset, offset + 100);
+    const { error } = await db.from("notion_sources").upsert(batch.map(b => b.row), { onConflict: "page_id" });
+    if (error) {
+      failures.push(...batch.map(b => ({ title: b.row.title, error: error.message })));
+      continue;
     }
+    for (const b of batch) ids.set(b.row.page_id, b.checkpoint);
   }
 
   // 3. Documents that left the Wiki (or the key's reach) leave the answers — only after a complete read.
@@ -175,7 +171,8 @@ async function syncWiki(db: SupabaseClient, userId: string | null) {
     if (n.kind !== "page") continue;
     const s = ids.get(n.page_id);
     if (!s || s.status !== "approved") continue;
-    let d = docs.get(n.doc_id!);
+    if (!n.doc_id) continue;
+    let d = docs.get(n.doc_id);
     const edited = d?.updatedAt ?? null;
     if (edited && s.synced_edited_time && new Date(edited).getTime() === new Date(s.synced_edited_time).getTime()) {
       unchanged++;
@@ -183,7 +180,8 @@ async function syncWiki(db: SupabaseClient, userId: string | null) {
     }
     if (Date.now() - started > TIME_BUDGET_MS) { pending.push(n.title); continue; }
     try {
-      if (typeof d?.text !== "string") d = (await wiki!.call("documents.info", { id: n.doc_id })).data;
+      if (!wiki) throw new Error("Conexão com o Wiki indisponível.");
+      if (typeof d?.text !== "string") d = (await wiki.call("documents.info", { id: n.doc_id })).data;
       const { passages, unprocessed } = wikiPassages(d?.text ?? "", n.path);
       const chunks = passages.map((p, i) => ({ ...p, page_id: n.page_id, page_title: n.title, url: n.url,
         page_updated_at: d?.updatedAt ?? edited, position: i }));

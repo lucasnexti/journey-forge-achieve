@@ -3917,6 +3917,28 @@ export type Database = {
         }
         Returns: undefined
       }
+      search_assistant_sources: {
+        Args: {
+          _group: string
+          _include_admin: boolean
+          _limit?: number
+          _module: string
+          _query: string
+        }
+        Returns: {
+          chunk_id: string
+          content: string
+          linked_orientation_path: string
+          linked_orientation_title: string
+          page_id: string
+          page_title: string
+          page_updated_at: string
+          provider: string
+          rank: number
+          section: string
+          url: string
+        }[]
+      }
       search_notion_knowledge: {
         Args: {
           _include_admin: boolean

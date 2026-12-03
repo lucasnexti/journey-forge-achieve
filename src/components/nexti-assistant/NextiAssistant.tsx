@@ -198,7 +198,8 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
                 </div>
               );
             }
-            const a = parsed[i]!;
+            const a = parsed[i];
+            if (!a) return null;
             const isLast = i === messages.length - 1;
             const pos = assistantIdx.indexOf(i);
             if (!a.body && isLast && busy) return <div key={m.id} className="contents">{before}</div>;
@@ -208,7 +209,8 @@ function AssistantPanel({ open, onClose, onOpenManual }: { open: boolean; onClos
               <Message from="assistant">
                 <MessageContent className="w-full animate-in fade-in-0 slide-in-from-bottom-1 rounded-2xl rounded-bl-md border border-border/60 bg-card px-4 py-3 text-sm leading-relaxed shadow-sm duration-300 [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-2 hover:[&_a]:underline [&_strong]:text-foreground">
                   <MessageResponse isAnimating={isLast && status === "streaming"}>{a.body}</MessageResponse>
-                  {a.pages.length > 0 && !(isLast && busy) && <SourcesBlock pages={a.pages} onOpenManual={onOpenManual} />}
+                  {a.pages.length > 0 && !(isLast && busy) && <SourcesBlock pages={a.pages.filter(p => !a.recommendations.some(r => r.page_id === p.page_id))} onOpenManual={onOpenManual} />}
+                  {a.recommendations.length > 0 && !(isLast && busy) && <SourcesBlock pages={a.recommendations} onOpenManual={onOpenManual} label="Continue aprendendo" />}
                   {needsSupportHint(notFoundFlags, pos) && !(isLast && busy) && (
                     <div className="mt-3 whitespace-pre-line rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
                       {SUPPORT_HINT}
@@ -330,12 +332,13 @@ function ModuleChosen({ module, suggestions, onAsk }: { module: AssistantModule;
   );
 }
 
-function SourcesBlock({ pages, onOpenManual }: { pages: CitedPage[]; onOpenManual?: (m: OpenedManual) => void }) {
+function SourcesBlock({ pages, onOpenManual, label = "Veja no manual" }: { pages: CitedPage[]; onOpenManual?: (m: OpenedManual) => void; label?: string }) {
+  if (!pages.length) return null;
   const guides = pages.flatMap((p) => p.orientations).filter((o, i, arr) => arr.findIndex((x) => x.path === o.path) === i);
   const chip = "inline-flex max-w-full items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary hover:bg-primary/15";
   return (
     <div className="mt-3 border-t pt-2">
-      <p className="text-xs text-muted-foreground">Veja no manual</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {guides.map((o) => (
           <Link key={o.path} to={`/nexti-na-pratica/${o.path}`} className={chip} title="Abrir no Nexti na Prática">

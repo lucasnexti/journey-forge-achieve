@@ -26,7 +26,7 @@ export const MODULE_SUGGESTIONS: Record<AssistantModule, string[]> = {
   ],
 };
 
-export const PROVIDER_LABEL: Record<string, string> = { wiki: "Wiki Nexti", octadesk: "Octadesk", manuais: "Manuais de implantação" };
+export const PROVIDER_LABEL: Record<string, string> = { wiki: "Wiki Nexti", pratica: "Nexti na Prática", octadesk: "Octadesk", manuais: "Manuais de implantação" };
 export const NOT_FOUND =
   "Não encontrei uma orientação suficiente nos materiais disponíveis para responder com segurança. Você pode detalhar sua dúvida?";
 
@@ -61,20 +61,29 @@ export interface CitedPage {
 const FONTES_LINE = /(?:^|\n)[ \t]*\**FONTES?\**\s*:[^\n]*\s*$/i;
 // While streaming, hide a trailing partial marker such as "\nFON".
 const PARTIAL = /\n[ \t]*\**F(?:O(?:N(?:T(?:E(?:S)?)?)?)?)?\**$/i;
+const LEARNING_LINE = /(?:^|\n)[ \t]*\**APRENDER\**\s*:[^\n]*\s*$/i;
+const PARTIAL_LEARNING = /\n[ \t]*\**A(?:P(?:R(?:E(?:N(?:D(?:E(?:R)?)?)?)?)?)?)?\**(?::[^\n]*)?$/i;
+const GUIDE_PATH = /^[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+$/;
 
 /** Splits the model text into the visible answer and the cited source numbers. */
 export function parseAnswer(text: string, candidates: CandidateSource[], streaming = false) {
   const match = text.match(FONTES_LINE);
   let body = match ? text.slice(0, match.index).trimEnd() : text;
   if (!match && streaming) body = body.replace(PARTIAL, "");
+  const learning = body.match(LEARNING_LINE);
+  if (learning) body = body.slice(0, learning.index).trimEnd();
+  else if (streaming) body = body.replace(PARTIAL_LEARNING, "");
   const nums = new Set<number>();
+  const learningNums = new Set<number>();
   if (match) {
     for (const m of match[0].matchAll(/\d+/g)) nums.add(Number(m[0]));
   }
+  if (learning) for (const m of learning[0].matchAll(/\d+/g)) learningNums.add(Number(m[0]));
+  const pagesFor = (selected: Set<number>) => {
   const pages: CitedPage[] = [];
   const byId = new Map<string, CitedPage>();
   for (const c of candidates) {
-    if (!nums.has(c.n)) continue;
+    if (!selected.has(c.n)) continue;
     // The Wiki only supports answers and is never shown.
     if (isWiki(c)) continue;
     // Octadesk articles are never linked: only the Nexti na Prática guides made from them are shown.
@@ -88,13 +97,18 @@ export function parseAnswer(text: string, candidates: CandidateSource[], streami
       byId.set(c.page_id, page);
       pages.push(page);
     }
-    if (c.orientation_path && !page.orientations.some((o) => o.path === c.orientation_path)) {
+    if (c.orientation_path && GUIDE_PATH.test(c.orientation_path) && !page.orientations.some((o) => o.path === c.orientation_path)) {
       page.orientations.push({ path: c.orientation_path, title: c.orientation_title ?? c.title });
     }
   }
+    return pages.filter((p) => p.url || p.viewer_url || p.orientations.length > 0);
+  };
+  // The model cannot create a destination: only links from retrieved, displayable materials may survive.
+  const allowed = new Set(pagesFor(new Set(candidates.map(c => c.n))).flatMap(p => [p.url, p.viewer_url, ...p.orientations.map(o => `/nexti-na-pratica/${o.path}`)]).filter((url): url is string => !!url));
+  body = body.replace(/\[([^\]]+)\]\(([^\s)]+)\)/g, (_all, label: string, url: string) => allowed.has(url) ? `[${label}](${url})` : label)
+    .replace(/https?:\/\/[^\s<>]+/g, (url) => allowed.has(url.replace(/[).,;]+$/, "")) ? url : "");
   const notFound = body.trim().startsWith(NOT_FOUND.slice(0, 40));
-  const shown = pages.filter((p) => p.url || p.viewer_url || p.orientations.length > 0);
-  return { body: body.trim(), pages: notFound ? [] : shown, notFound };
+  return { body: body.trim(), pages: notFound ? [] : pagesFor(nums), recommendations: notFound ? [] : pagesFor(learningNums).slice(0, 2), notFound };
 }
 
 /** Octadesk material (by provider or by its link), which the assistant never points the user to. */

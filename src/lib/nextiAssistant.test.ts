@@ -90,6 +90,36 @@ describe("needsSupportHint", () => {
   });
 });
 
+describe("verified learning recommendations", () => {
+  const guide: CandidateSource = { ...src(1, "pratica:escala", "Como cadastrar uma escala e um horário?"), provider: "pratica", url: null,
+    orientation_path: "cadastros/horario/como-cadastrar-uma-escala-e-um-horario", orientation_title: "Como cadastrar uma escala e um horário?" };
+  it("recommends only retrieved published guides and separates them from supporting citations", () => {
+    const answer = parseAnswer("Explicação\nAPRENDER: 1, 99\nFONTES: 1", [guide]);
+    expect(answer.recommendations.map(p => p.page_id)).toEqual(["pratica:escala"]);
+    expect(answer.recommendations[0].orientations[0].path).toBe("cadastros/horario/como-cadastrar-uma-escala-e-um-horario");
+    expect(answer.pages.map(p => p.page_id)).toEqual(["pratica:escala"]);
+  });
+  it("never recommends Wiki documents or unlinked Octadesk articles", () => {
+    const wiki = { ...src(2, "wiki:interno"), provider: "wiki" };
+    const octa = { ...src(3, "octadesk:interno"), provider: "octadesk" };
+    expect(parseAnswer("Explicação\nAPRENDER: 2, 3\nFONTES: 2", [wiki, octa]).recommendations).toEqual([]);
+  });
+  it("does not recommend materials when a reliable answer was not found", () => {
+    expect(parseAnswer(`${NOT_FOUND}\nAPRENDER: 1\nFONTES: nenhuma`, [guide]).recommendations).toEqual([]);
+  });
+  it("rejects invalid guide destinations", () => {
+    expect(parseAnswer("Resposta\nAPRENDER: 1\nFONTES: 1", [{ ...guide, orientation_path: "cadastros/../x" }]).recommendations).toEqual([]);
+  });
+  it("removes invented links and support-only Wiki destinations", () => {
+    const r = parseAnswer("[Curso inventado](https://example.com/curso) e https://wiki.shared.nexti.com/doc/x\nFONTES: 1", [guide]);
+    expect(r.body).not.toContain("https://example.com");
+    expect(r.body).not.toContain("wiki.shared.nexti.com");
+  });
+  it("limits recommendations to two real materials", () => {
+    expect(parseAnswer("Resposta\nAPRENDER: 1, 2, 4\nFONTES: 1", candidates).recommendations.map(p => p.page_id)).toEqual(["a", "b"]);
+  });
+});
+
 describe("opening a material inside the app", () => {
   it("accepts the implantation manuals' PDFs and videos", () => {
     expect(inAppViewer("https://manuais-nexti.pages.dev/arquivos/admissao-filiais.pdf")).not.toBeNull();
