@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getUserStats } from "@/lib/progressDB";
 import { getUserGamificationData } from "@/lib/gamification";
 import { queryKeys } from "./useQueryKeys";
+import { loadStudentCourses } from "@/lib/studentCourses";
 
 /**
  * Returns a prefetchRoute(path) function that, when called,
@@ -24,15 +25,8 @@ export function usePrefetch() {
       switch (path) {
         case "/dashboard":
           queryClient.prefetchQuery({
-            queryKey: queryKeys.tracks.list(true),
-            queryFn: async () => {
-              const { data } = await supabase
-                .from("tracks")
-                .select("id, title, description, category, estimated_hours, is_active, order_index, prerequisite_track_id, lessons(id, duration), enrollments(id, status)")
-                .eq("is_active", true)
-                .order("order_index");
-              return data || [];
-            },
+            queryKey: queryKeys.tracks.studentList(user.id),
+            queryFn: () => loadStudentCourses(user.id),
             ...opts,
           });
           break;

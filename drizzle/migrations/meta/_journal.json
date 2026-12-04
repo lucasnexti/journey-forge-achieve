@@ -372,6 +372,20 @@
       "when": 1796385163377,
       "tag": "0052_fix_request_account_track_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796389119492,
+      "tag": "0053_preserve_master_student_content_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796389271010,
+      "tag": "0054_align_master_student_lesson_visibility",
+      "breakpoints": true
     }
   ]
 }

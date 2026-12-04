@@ -1,0 +1,2 @@
+ALTER POLICY "Authorized can view lessons" ON public.lessons TO authenticated USING (can_access_learning_course(track_id) AND (is_published OR public.is_master() OR has_role(auth.uid(),'admin'::app_role)));
+ALTER POLICY learning_lessons_gate ON public.lessons TO authenticated USING (can_access_learning_course(track_id) AND (is_published OR public.is_master() OR has_role(auth.uid(),'admin'::app_role)));

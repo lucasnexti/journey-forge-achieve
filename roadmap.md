@@ -1,3 +1,9 @@
+# Roadmap — Master no Modo Aluno
+- [x] Preservar acesso do Master autenticado com MFA aos cursos, trilhas e aulas
+- [x] Mostrar somente matrículas pessoais, com consulta e cache consistentes
+- [x] Testes de consulta pessoal e preservação das restrições públicas
+- [ ] Conferir alternância e abertura de curso na tela — bloqueado: sessão da Aline exige código MFA; proteção preservada
+
 # Roadmap — Relatórios de T&D
 - [x] Menu e página “Relatórios”; T&D como primeiro tipo, progresso existente preservado, filtros por tipo, troca e links anteriores verificados; 20 testes aprovados
 - [x] Página única, filtros e consulta administrativa protegida por empresa

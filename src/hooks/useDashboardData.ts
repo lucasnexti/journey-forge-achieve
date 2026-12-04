@@ -4,21 +4,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { getUserStats, getLastWatchedLesson } from "@/lib/progressDB";
 import { getUserGamificationData } from "@/lib/gamification";
 import { queryKeys } from "./useQueryKeys";
+import { loadStudentCourses } from "@/lib/studentCourses";
 
 // ── Tracks with lessons & enrollments ──
 export function useTracks() {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: queryKeys.tracks.list(true),
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("tracks")
-        .select("id, title, description, category, cover_image_url, estimated_hours, is_active, order_index, prerequisite_track_id, lessons(id, duration), enrollments(id, status)")
-        .eq("is_active", true)
-        .order("order_index");
-      // Matrículas fora do prazo de acesso somem da área do aluno (o servidor também bloqueia o conteúdo)
-      const { data: blocked } = await supabase.rpc("my_blocked_track_ids");
-      const hidden = new Set(((blocked as string[] | null) || []).map(String));
-      return (data || []).filter((t) => !hidden.has(t.id));
+    queryKey: queryKeys.tracks.studentList(user?.id ?? ""),
+    enabled: !!user,
+    queryFn: () => {
+      if (!user) return [];
+      return loadStudentCourses(user.id);
     },
     staleTime: 5 * 60 * 1000,
   });

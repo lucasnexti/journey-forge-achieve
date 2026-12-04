@@ -8,6 +8,7 @@ export const queryKeys = {
   tracks: {
     all: ["tracks"] as const,
     list: (active?: boolean) => ["tracks", "list", { active }] as const,
+    studentList: (userId: string) => ["tracks", "student", userId] as const,
     detail: (trackId: string) => ["tracks", "detail", trackId] as const,
   },
 
