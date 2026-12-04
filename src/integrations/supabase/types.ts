@@ -381,6 +381,48 @@ export type Database = {
         }
         Relationships: []
       }
+      certificate_revisions: {
+        Row: {
+          actor_id: string | null
+          certificate_id: string
+          created_at: string
+          file_path: string | null
+          id: string
+          reason: string
+          snapshot: Json | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          certificate_id: string
+          created_at?: string
+          file_path?: string | null
+          id?: string
+          reason: string
+          snapshot?: Json | null
+          version: number
+        }
+        Update: {
+          actor_id?: string | null
+          certificate_id?: string
+          created_at?: string
+          file_path?: string | null
+          id?: string
+          reason?: string
+          snapshot?: Json | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificate_revisions_certificate_id_fkey"
+            columns: ["certificate_id"]
+            isOneToOne: false
+            referencedRelation: "certificates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificate_templates: {
         Row: {
           created_at: string
@@ -430,55 +472,73 @@ export type Database = {
       certificates: {
         Row: {
           certificate_code: string | null
+          enrollment_id: string | null
           file_path: string | null
           generated_at: string | null
           generation_count: number
           generation_error: string | null
           id: string
           issued_at: string | null
+          reissue_reason: string | null
+          reissued_at: string | null
+          reissued_by: string | null
           revoked_at: string | null
           revoked_by: string | null
           revoked_reason: string | null
+          snapshot: Json | null
           status: string
           template_id: string | null
           track_id: string
           user_id: string
           valid_until: string | null
+          version: number
         }
         ComputedFields: never
         Insert: {
           certificate_code?: string | null
+          enrollment_id?: string | null
           file_path?: string | null
           generated_at?: string | null
           generation_count?: number
           generation_error?: string | null
           id?: string
           issued_at?: string | null
+          reissue_reason?: string | null
+          reissued_at?: string | null
+          reissued_by?: string | null
           revoked_at?: string | null
           revoked_by?: string | null
           revoked_reason?: string | null
+          snapshot?: Json | null
           status?: string
           template_id?: string | null
           track_id: string
           user_id: string
           valid_until?: string | null
+          version?: number
         }
         Update: {
           certificate_code?: string | null
+          enrollment_id?: string | null
           file_path?: string | null
           generated_at?: string | null
           generation_count?: number
           generation_error?: string | null
           id?: string
           issued_at?: string | null
+          reissue_reason?: string | null
+          reissued_at?: string | null
+          reissued_by?: string | null
           revoked_at?: string | null
           revoked_by?: string | null
           revoked_reason?: string | null
+          snapshot?: Json | null
           status?: string
           template_id?: string | null
           track_id?: string
           user_id?: string
           valid_until?: string | null
+          version?: number
         }
         Relationships: [
           {
@@ -3609,6 +3669,10 @@ export type Database = {
         Args: { _path: string; _user: string }
         Returns: Json
       }
+      admin_reissue_certificate: {
+        Args: { _id: string; _reason: string }
+        Returns: Json
+      }
       admin_revoke_certificate: {
         Args: { _id: string; _reason: string }
         Returns: Json
@@ -3636,6 +3700,10 @@ export type Database = {
       can_access_learning_path: { Args: { _path: string }; Returns: boolean }
       can_admin_user: { Args: { _user: string }; Returns: boolean }
       can_see_user: { Args: { _user: string }; Returns: boolean }
+      certificate_build_snapshot: {
+        Args: { _issued: string; _track: string; _user: string }
+        Returns: Json
+      }
       claim_coin_reward: {
         Args: { _key: string; _reference_id: string }
         Returns: Json

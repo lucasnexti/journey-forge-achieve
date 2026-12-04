@@ -125,7 +125,7 @@ export async function renderOfficial(d: OfficialData): Promise<Uint8Array> {
 
   // Cartão de validação com QR Code (132 px ≈ 35 mm impresso).
   const cardW = 172, pad = 14, q = 132;
-  const note = wrap("Escaneie para validar a autenticidade deste certificado", F.r400, 10, cardW - 2 * pad);
+  const note = wrap("Escaneie ou clique para validar a autenticidade deste certificado", F.r400, 10, cardW - 2 * pad);
   const codeLines = tem(d.code) ? wrap(`Código: ${d.code}`, F.r600, 11, cardW - 2 * pad) : [];
   const cardH = pad + q + (codeLines.length ? 10 + codeLines.length * 11 * 1.2 : 0) + 4 + note.length * 10 * 1.35 + 12;
   const cx = W - 57 - cardW, cy = bottom - cardH;
@@ -140,9 +140,9 @@ export async function renderOfficial(d: OfficialData): Promise<Uint8Array> {
   if (codeLines.length) { ty += 10; for (const l of codeLines) { text(l, cx + (cardW - tw(l, F.r600, 11)) / 2, ty, F.r600, 11, C.tinta); ty += 11 * 1.2; } }
   ty += 4; for (const l of note) { text(l, cx + (cardW - tw(l, F.r400, 10)) / 2, ty, F.r400, 10, C.cinza, 1.35); ty += 10 * 1.35; }
 
-  // Link clicável sobre o QR Code (útil no PDF digital).
+  // Link clicável sobre todo o cartão (QR Code e código) (útil no PDF digital).
   const link = pdf.context.obj({
-    Type: "Annot", Subtype: "Link", Rect: [qx * K, (H - qy - q) * K, (qx + q) * K, (H - qy) * K], Border: [0, 0, 0],
+    Type: "Annot", Subtype: "Link", Rect: [cx * K, (H - cy - cardH) * K, (cx + cardW) * K, (H - cy) * K], Border: [0, 0, 0],
     A: { Type: "Action", S: "URI", URI: PDFString.of(d.verifyUrl) },
   });
   page.node.set(PDFName.of("Annots"), pdf.context.obj([pdf.context.register(link)]));

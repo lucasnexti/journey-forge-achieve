@@ -3,11 +3,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, ShieldAlert, ShieldX, Search } from "lucide-react";
+import { CheckCircle2, ShieldAlert, ShieldX, Search, WifiOff } from "lucide-react";
 
 type Result = {
   found: boolean; valid?: boolean; revoked?: boolean; revoked_at?: string; code?: string; course?: string;
   hours?: number | null; completed_at?: string; issued_at?: string; student?: string; institution?: string;
+  version?: number; reissued_at?: string | null; failed?: boolean;
 };
 
 const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : "—");
@@ -24,7 +25,8 @@ const VerifyCertificatePage = () => {
     setLoading(true);
     // A validade é sempre consultada no registro oficial, nunca deduzida da URL.
     supabase.rpc("verify_certificate", { _code: code }).then(({ data, error }) => {
-      setResult(error ? { found: false } : ((data as Result) || { found: false }));
+      // Falha de consulta nunca é apresentada como certificado inválido.
+      setResult(error || !data ? { found: false, failed: true } : (data as Result));
       setLoading(false);
     });
   }, [code]);
@@ -49,27 +51,31 @@ const VerifyCertificatePage = () => {
           <Button type="submit" className="gap-1"><Search className="h-4 w-4" /> Validar</Button>
         </form>
         {loading && <p className="text-sm text-muted-foreground">Consultando registro oficial…</p>}
-        {!loading && result && (result.found && result.valid ? (
+        {!loading && result && (result.failed ? (
+          <div role="alert" className="rounded-lg border border-border bg-muted p-4 text-sm">
+            <p className="flex items-center gap-2 font-semibold text-base"><WifiOff className="h-5 w-5" /> Não foi possível consultar o certificado agora. Tente novamente.</p>
+          </div>
+        ) : result.found && result.valid ? (
           <div className="rounded-lg border border-success/40 bg-success/10 p-4 text-sm">
             <p className="flex items-center gap-2 font-semibold text-success text-base mb-2"><CheckCircle2 className="h-5 w-5" /> Certificado válido</p>
-            <Row label="Aluno" value={result.student} />
+            <Row label="Participante" value={result.student} />
             <Row label="Curso" value={result.course} />
             {result.hours ? <Row label="Carga horária" value={`${Number(result.hours).toLocaleString("pt-BR")} ${Number(result.hours) === 1 ? "hora" : "horas"}`} /> : null}
             <Row label="Data de conclusão" value={fmt(result.completed_at)} />
             <Row label="Data de emissão" value={fmt(result.issued_at)} />
-            <Row label="Identificador" value={result.code} />
+            <Row label="Código de validação" value={result.code} />
+            <Row label="Instituição emissora" value="Nexti Academy" />
+            {result.reissued_at && (
+              <p className="mt-3 text-xs text-muted-foreground">Certificado corrigido e reemitido em {fmt(result.reissued_at)} (versão {result.version}). As versões anteriores deste código foram substituídas por esta.</p>
+            )}
           </div>
         ) : result.found && result.revoked ? (
-          <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm space-y-2">
-            <p className="flex items-center gap-2 font-semibold text-destructive text-base"><ShieldX className="h-5 w-5" /> Certificado revogado</p>
-            <p className="text-muted-foreground">Este certificado foi revogado pela Nexti Academy em {fmt(result.revoked_at)} e não é mais válido.</p>
-            <Row label="Curso" value={result.course} />
-            <Row label="Identificador" value={result.code} />
+          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
+            <p className="flex items-center gap-2 font-semibold text-destructive text-base"><ShieldX className="h-5 w-5" /> Este certificado foi revogado pela instituição emissora.</p>
           </div>
         ) : (
-          <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
-            <p className="flex items-center gap-2 font-semibold text-destructive text-base"><ShieldAlert className="h-5 w-5" /> Certificado não encontrado ou inválido</p>
-            <p className="mt-1 text-muted-foreground">Este código não corresponde a um certificado emitido pela Nexti Academy.</p>
+          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
+            <p className="flex items-center gap-2 font-semibold text-destructive text-base"><ShieldAlert className="h-5 w-5" /> Certificado não encontrado. Confira o código informado.</p>
           </div>
         ))}
       </div>

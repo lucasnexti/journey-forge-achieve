@@ -9,8 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Eye, FileUp, Plus, RefreshCw, Save, Search, Trash2, Ban } from "lucide-react";
-import { CERT_FIELD_KEYS, CERT_FONTS, CertField, defaultField, openCertificatePdf } from "@/lib/certificates";
+import { Eye, FileUp, Plus, RefreshCw, Save, Search, Trash2, Ban, Download, Link2 } from "lucide-react";
+import { CERT_FIELD_KEYS, CERT_FONTS, CertField, defaultField, openCertificatePdf, certificateVerifyUrl } from "@/lib/certificates";
 
 type Template = {
   id: string; name: string; file_path: string; file_name: string | null; fields: CertField[];
@@ -29,6 +29,12 @@ const AdminCertificados = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
+  const [fTrack, setFTrack] = useState("all");
+  const [fCompany, setFCompany] = useState("all");
+  const [fFrom, setFFrom] = useState("");
+  const [fTo, setFTo] = useState("");
+  const [companyOf, setCompanyOf] = useState<Record<string, string>>({});
+  const [companies, setCompanies] = useState<{ id: string; name: string }[]>([]);
 
   const load = async () => {
     const [t, tr, c, p] = await Promise.all([
@@ -37,6 +43,12 @@ const AdminCertificados = () => {
       supabase.from("certificates").select("*, tracks(title)").order("issued_at", { ascending: false }),
       supabase.from("profiles").select("user_id, nome"),
     ]);
+    const [m, co] = await Promise.all([
+      supabase.from("learning_company_memberships").select("user_id, company_id").is("revoked_at", null),
+      supabase.from("learning_companies").select("id, name").order("name"),
+    ]);
+    setCompanyOf(Object.fromEntries((m.data || []).map((x) => [x.user_id, x.company_id])));
+    setCompanies(co.data || []);
     setTemplates((t.data as any) || []);
     setTracks(tr.data || []);
     setCerts(c.data || []);
@@ -101,13 +113,27 @@ const AdminCertificados = () => {
   const setField = (i: number, patch: Partial<CertField>) =>
     setDraft((d) => d && { ...d, fields: d.fields.map((f, j) => (j === i ? { ...f, ...patch } : f)) });
 
-  const viewCert = async (c: any, force = false) => {
+  const viewCert = async (c: any, download = false) => {
     try {
-      const url = await openCertificatePdf({ certificateId: c.id, force });
-      window.open(url, "_blank");
-      if (force) toast.success("Certificado reemitido com o mesmo código.");
+      const url = await openCertificatePdf({ certificateId: c.id, download });
+      if (download) window.location.href = url; else window.open(url, "_blank");
     } catch (e) { toast.error((e as Error).message); }
     load();
+  };
+
+  const copyLink = async (c: any) => {
+    await navigator.clipboard.writeText(certificateVerifyUrl(c.certificate_code));
+    toast.success("Link de validação copiado.");
+  };
+
+  const reissue = async (c: any) => {
+    const reason = prompt("Corrigir e reemitir este certificado? Os dados atuais do curso e do cadastro serão usados, o código continua o mesmo e a versão anterior fica no histórico.\n\nInforme o motivo da correção:");
+    if (reason === null) return;
+    if (reason.trim().length < 3) { toast.error("Informe o motivo da correção."); return; }
+    const { error } = await supabase.rpc("admin_reissue_certificate", { _id: c.id, _reason: reason.trim() });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Certificado corrigido e reemitido com o mesmo código.");
+    await viewCert(c);
   };
 
   const revoke = async (c: any) => {
@@ -121,9 +147,14 @@ const AdminCertificados = () => {
 
   const filtered = useMemo(() => {
     const s = search.toLowerCase();
-    return certs.filter((c) =>
-      (names[c.user_id] || "").toLowerCase().includes(s) || (c.tracks?.title || "").toLowerCase().includes(s) || (c.certificate_code || "").toLowerCase().includes(s));
-  }, [certs, names, search]);
+    return certs.filter((c) => {
+      const day = (c.issued_at || "").slice(0, 10);
+      return ((names[c.user_id] || "").toLowerCase().includes(s) || (c.tracks?.title || c.snapshot?.course || "").toLowerCase().includes(s) || (c.certificate_code || "").toLowerCase().includes(s))
+        && (fTrack === "all" || c.track_id === fTrack)
+        && (fCompany === "all" || companyOf[c.user_id] === fCompany)
+        && (!fFrom || day >= fFrom) && (!fTo || day <= fTo);
+    });
+  }, [certs, names, search, fTrack, fCompany, fFrom, fTo, companyOf]);
 
   const statusBadge = (c: any) => {
     if (c.revoked_at) return <Badge variant="destructive">Revogado</Badge>;
@@ -269,6 +300,16 @@ const AdminCertificados = () => {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input placeholder="Buscar por aluno, curso ou código" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-56"><Label className="text-xs">Curso</Label>
+              <Select value={fTrack} onValueChange={setFTrack}><SelectTrigger aria-label="Filtrar por curso"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="all">Todos os cursos</SelectItem>{tracks.map((t) => <SelectItem key={t.id} value={t.id}>{t.title}</SelectItem>)}</SelectContent></Select></div>
+            <div className="w-56"><Label className="text-xs">Empresa</Label>
+              <Select value={fCompany} onValueChange={setFCompany}><SelectTrigger aria-label="Filtrar por empresa"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="all">Todas as empresas</SelectItem>{companies.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}</SelectContent></Select></div>
+            <div><Label className="text-xs" htmlFor="cert-from">Emitidos de</Label><Input id="cert-from" type="date" value={fFrom} onChange={(e) => setFFrom(e.target.value)} /></div>
+            <div><Label className="text-xs" htmlFor="cert-to">até</Label><Input id="cert-to" type="date" value={fTo} onChange={(e) => setFTo(e.target.value)} /></div>
+          </div>
           <div className="card-surface overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-muted-foreground border-b border-border">
@@ -277,8 +318,8 @@ const AdminCertificados = () => {
               <tbody>
                 {filtered.map((c) => (
                   <tr key={c.id} className="border-b border-border/50">
-                    <td className="p-3">{names[c.user_id] || "—"}</td>
-                    <td className="p-3">{c.tracks?.title}</td>
+                    <td className="p-3">{c.snapshot?.student || names[c.user_id] || "—"}</td>
+                    <td className="p-3">{c.snapshot?.course || c.tracks?.title}{c.version > 1 && <p className="text-[10px] text-muted-foreground">Versão {c.version} · reemitido em {new Date(c.reissued_at).toLocaleDateString("pt-BR")}</p>}</td>
                     <td className="p-3 text-xs">{new Date(c.issued_at).toLocaleDateString("pt-BR")}{c.generated_at ? ` · PDF ${new Date(c.generated_at).toLocaleDateString("pt-BR")}` : ""}</td>
                     <td className="p-3 font-mono text-xs">{c.certificate_code}</td>
                     <td className="p-3">{statusBadge(c)}{c.status === "failed" && <p className="mt-1 max-w-[220px] text-[10px] text-destructive">{c.generation_error}</p>}</td>
@@ -286,8 +327,10 @@ const AdminCertificados = () => {
                       <div className="flex justify-end gap-1">
                         {!c.revoked_at && <>
                           <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => viewCert(c)}><Eye className="h-3.5 w-3.5" /> Ver</Button>
-                          <Button size="sm" variant="ghost" className="h-8 gap-1" title="Reemitir PDF (mantém o código)" onClick={() => viewCert(c, true)}><RefreshCw className="h-3.5 w-3.5" /></Button>
-                          <Button size="sm" variant="ghost" className="h-8" title="Revogar" onClick={() => revoke(c)}><Ban className="h-3.5 w-3.5 text-destructive" /></Button>
+                          <Button size="sm" variant="ghost" className="h-8" title="Baixar PDF" aria-label="Baixar PDF" onClick={() => viewCert(c, true)}><Download className="h-3.5 w-3.5" /></Button>
+                          <Button size="sm" variant="ghost" className="h-8" title="Copiar link de validação" aria-label="Copiar link de validação" onClick={() => copyLink(c)}><Link2 className="h-3.5 w-3.5" /></Button>
+                          <Button size="sm" variant="ghost" className="h-8" title="Corrigir e reemitir (mantém o código)" aria-label="Corrigir e reemitir" onClick={() => reissue(c)}><RefreshCw className="h-3.5 w-3.5" /></Button>
+                          <Button size="sm" variant="ghost" className="h-8" title="Revogar" aria-label="Revogar" onClick={() => revoke(c)}><Ban className="h-3.5 w-3.5 text-destructive" /></Button>
                         </>}
                       </div>
                     </td>

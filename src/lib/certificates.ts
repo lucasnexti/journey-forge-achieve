@@ -39,3 +39,7 @@ export async function openCertificatePdf(opts: { certificateId?: string; trackId
   if (sErr || !signed) throw new Error("Não foi possível abrir o certificado.");
   return signed.signedUrl;
 }
+
+/** Endereço público e permanente de validação (domínio publicado, nunca o da pré-visualização). */
+export const CERTIFICATE_ORIGIN = "https://journey-forge-achieve.lovable.app";
+export const certificateVerifyUrl = (code: string) => `${CERTIFICATE_ORIGIN}/validar-certificado/${encodeURIComponent(code)}`;

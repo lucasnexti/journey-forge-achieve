@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
       instructor: "Nome do Instrutor",
       code: "ABC123XYZ9",
       institution: "Nexti Academy",
-      verify_url: `${origin}/verificar/ABC123XYZ9`,
+      verify_url: verifyUrl("ABC123XYZ9"),
     });
     return new Response(out, { headers: { ...corsHeaders, "Content-Type": "application/pdf" } });
   }
@@ -139,12 +139,18 @@ Deno.serve(async (req) => {
     return json({ error: msg }, status);
   };
 
-  const [{ data: profile }, { data: track }, { data: enrollment }, { data: templates }] = await Promise.all([
-    admin.from("profiles").select("nome").eq("user_id", cert.user_id).maybeSingle(),
-    admin.from("tracks").select("title, estimated_hours, instructor").eq("id", cert.track_id).maybeSingle(),
-    admin.from("enrollments").select("completed_at, enrolled_at").eq("user_id", cert.user_id).eq("track_id", cert.track_id).maybeSingle(),
-    admin.from("certificate_templates").select("*").eq("is_active", true).order("updated_at", { ascending: false }),
-  ]);
+  // Dados congelados na emissão: mudanças posteriores no curso ou no cadastro não alteram o certificado.
+  let snap: any = cert.snapshot;
+  if (!snap) {
+    const { data } = await admin.rpc("certificate_build_snapshot", { _user: cert.user_id, _track: cert.track_id, _issued: cert.issued_at });
+    snap = data;
+  }
+  if (!snap) return fail("Dados do curso não encontrados para este certificado.");
+  const { data: templates } = await admin.from("certificate_templates").select("*").eq("is_active", true).order("updated_at", { ascending: false });
+  const profile = { nome: snap.student as string };
+  const track = { title: snap.course as string, estimated_hours: snap.hours, instructor: snap.instructor };
+  const enrollment = { enrolled_at: snap.started_at as string | null, completed_at: snap.completed_at as string | null };
+  const issuedAt = (snap.issued_at as string) || cert.issued_at;
 
   const name = (profile?.nome || "").trim().replace(/\s+/g, " ");
   if (name.split(" ").length < 2 || name.includes("@")) {
@@ -160,15 +166,15 @@ Deno.serve(async (req) => {
       if (dlErr || !file) return fail("Não foi possível ler o modelo do certificado.", 500);
       const hours = track?.estimated_hours ? fmtHours(Number(track.estimated_hours)) : "";
       out = await render(new Uint8Array(await file.arrayBuffer()), tpl.fields || [], {
-        student_name: name, course: track?.title || "", completion_date: fmtDate(enrollment?.completed_at || cert.issued_at),
+        student_name: name, course: track?.title || "", completion_date: fmtDate(enrollment.completed_at || issuedAt),
         hours, instructor: track?.instructor || "", code, institution: "Nexti Academy", verify_url: verifyUrl(code),
       });
     } else {
       out = await renderOfficial({
         name, course: track?.title || "",
         hours: track?.estimated_hours ? fmtHours(Number(track.estimated_hours)) : "",
-        startDate: fmtLong(enrollment?.enrolled_at), endDate: fmtLong(enrollment?.completed_at || cert.issued_at),
-        issueDate: fmtLong(new Date().toISOString()), code, verifyUrl: verifyUrl(code),
+        startDate: fmtLong(enrollment?.enrolled_at), endDate: fmtLong(enrollment.completed_at || issuedAt),
+        issueDate: fmtLong(issuedAt), code, verifyUrl: verifyUrl(code),
         signerName: "Marcelo Araújo Gomes", signerRole: "CEO",
       });
     }
@@ -176,7 +182,8 @@ Deno.serve(async (req) => {
     return fail(`Falha ao gerar o PDF: ${(e as Error).message}`, 500);
   }
 
-  const path = `issued/${cert.user_id}/${cert.id}.pdf`;
+  // Cada versão tem seu próprio arquivo; versões anteriores ficam preservadas no histórico.
+  const path = (cert.version || 1) > 1 ? `issued/${cert.user_id}/${cert.id}-v${cert.version}.pdf` : `issued/${cert.user_id}/${cert.id}.pdf`;
   const { error: upErr } = await admin.storage.from("certificates").upload(path, out, { contentType: "application/pdf", upsert: true });
   if (upErr) return fail("Falha ao salvar o PDF do certificado.", 500);
 

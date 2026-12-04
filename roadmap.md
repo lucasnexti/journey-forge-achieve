@@ -99,3 +99,9 @@
 - [x] 38 testes aprovados; perguntas reais com resposta e recomendação verificadas no serviço; sessão inválida bloqueada; funções implantadas
 - [ ] Abrir recomendação na interface autenticada — bloqueado: sessão Master exige código MFA; proteção preservada
 - [x] Referências da Wiki — decisão: usar Wiki e Nexti na Prática juntos nas respostas; links mostrados só dos conteúdos do Nexti na Prática e manuais
+
+# Roadmap — Emissão e validação de certificados
+- [x] Dados da emissão congelados, código aleatório, sem escrita pelo navegador, curso com certificados não pode ser excluído
+- [x] Validação pública com mensagens de válido, não encontrado, revogado e falha de consulta; testada sem login
+- [x] Painel: filtros por aluno, curso, empresa e período; baixar, copiar link, corrigir e reemitir, revogar com motivo
+- [ ] Testes com sessão (emissão de aluno elegível, bloqueio, duplicidade, QR lido pelo celular, reemissão) — aguardam conta de aluno de teste e sessão Master com MFA, no site publicado
