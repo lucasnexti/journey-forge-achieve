@@ -105,3 +105,6 @@
 - [x] Validação pública com mensagens de válido, não encontrado, revogado e falha de consulta; testada sem login
 - [x] Painel: filtros por aluno, curso, empresa e período; baixar, copiar link, corrigir e reemitir, revogar com motivo
 - [ ] Testes com sessão (emissão de aluno elegível, bloqueio, duplicidade, QR lido pelo celular, reemissão) — aguardam conta de aluno de teste e sessão Master com MFA, no site publicado
+
+## Site publicado
+- [x] Site aberto: validação de certificados pública; áreas internas exigem login (testado sem login)
