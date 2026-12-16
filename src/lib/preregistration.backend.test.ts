@@ -8,6 +8,24 @@ const client = createClient(
 );
 
 describe("Segurança do pré-cadastro no servidor", () => {
+  it("não permite identificar pré-cadastro sabendo apenas o e-mail", async () => {
+    const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/complete-preregistration`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify({ action: "lookup", email: "teste@empresa.com.br" }),
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).not.toHaveProperty("nome");
+  });
+  it("recusa conclusão sem o código individual do convite", async () => {
+    const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/complete-preregistration`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify({ action: "complete", email: "teste@empresa.com.br", nome: "Teste", cpf: "52998224725", telefone: "11999991234", workplace_empresa: "Empresa", password: "Nexti@123" }),
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).not.toHaveProperty("ok");
+  });
   it("bloqueia leitura direta de collaborator_preregistrations por visitante", async () => {
     const { error } = await client.from("collaborator_preregistrations").select("email");
     expect(error?.code).toBe("42501");

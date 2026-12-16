@@ -29,6 +29,7 @@ async function readInvokeError(error: unknown, fallback: string): Promise<string
 const FirstAccessPage = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const invitationToken = params.get("token") ?? "";
   const initialEmail = (params.get("email") ?? "").trim().toLowerCase();
 
   const [step, setStep] = useState<"lookup" | "complete">("lookup");
@@ -49,10 +50,14 @@ const FirstAccessPage = () => {
     const clean = target.trim().toLowerCase();
     if (!clean || !clean.includes("@")) { toast.error("Informe um e-mail válido."); return; }
     if (!isCorporateEmail(clean)) { toast.error(CORPORATE_EMAIL_MESSAGE); return; }
+    if (!/^[a-f0-9]{64}$/.test(invitationToken)) {
+      setNotice("Abra o link individual enviado ao seu e-mail para concluir o cadastro. Apenas informar o e-mail não permite criar uma conta.");
+      return;
+    }
     setLoading(true);
     setNotice(null);
     const { data, error } = await supabase.functions.invoke("complete-preregistration", {
-      body: { action: "lookup", email: clean },
+      body: { action: "lookup", email: clean, token: invitationToken },
     });
     setLoading(false);
     if (error) {
@@ -68,7 +73,7 @@ const FirstAccessPage = () => {
     setEmpresa(data.empresa ?? "");
     setCargo(data.cargo ?? "");
     setStep("complete");
-  }, []);
+  }, [invitationToken]);
 
   useEffect(() => {
     if (initialEmail && isCorporateEmail(initialEmail)) void lookupEmail(initialEmail);
@@ -91,6 +96,7 @@ const FirstAccessPage = () => {
     const { error } = await supabase.functions.invoke("complete-preregistration", {
       body: {
         action: "complete",
+        token: invitationToken,
         email,
         nome: nome.trim(),
         cpf: cpfDigits(cpf),

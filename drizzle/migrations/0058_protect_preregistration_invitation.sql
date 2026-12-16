@@ -1,0 +1,1 @@
+ALTER TABLE public.collaborator_preregistrations ADD COLUMN invitation_token text NOT NULL DEFAULT encode(extensions.gen_random_bytes(32), 'hex'); CREATE UNIQUE INDEX collaborator_preregistrations_invitation_token_idx ON public.collaborator_preregistrations(invitation_token);

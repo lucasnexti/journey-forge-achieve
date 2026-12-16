@@ -18,11 +18,13 @@ const NOT_FOUND_MESSAGE =
 const lookupSchema = z.object({
   action: z.literal("lookup"),
   email: z.string().trim().toLowerCase().email().max(255),
+  token: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
 const completeSchema = z.object({
   action: z.literal("complete"),
   email: z.string().trim().toLowerCase().email().max(255),
+  token: z.string().regex(/^[a-f0-9]{64}$/),
   nome: z.string().trim().min(2).max(100),
   cpf: z.string().transform((v) => v.replace(/\D/g, "")),
   telefone: z.string().transform((v) => v.replace(/\D/g, "")),
@@ -94,7 +96,7 @@ Deno.serve(async (req) => {
     const parsed = lookupSchema.safeParse(raw);
     if (!parsed.success) return json({ error: "Informe um e-mail corporativo válido." }, 400);
 
-    const { email } = parsed.data;
+    const { email, token } = parsed.data;
     const { data: corporate } = await admin.rpc("is_corporate_email", { _email: email });
     if (corporate !== true) return json({ error: CORPORATE_EMAIL_ERROR }, 400);
 
@@ -103,6 +105,7 @@ Deno.serve(async (req) => {
         .from("collaborator_preregistrations")
         .select("nome, empresa, cargo, status")
         .eq("email", email)
+        .eq("invitation_token", token)
         .eq("status", "pending")
         .maybeSingle(),
       admin.from("profiles").select("user_id").ilike("email", email).maybeSingle(),
@@ -138,6 +141,7 @@ Deno.serve(async (req) => {
     .from("collaborator_preregistrations")
     .select("id, status")
     .eq("email", data.email)
+    .eq("invitation_token", data.token)
     .eq("status", "pending")
     .maybeSingle();
 

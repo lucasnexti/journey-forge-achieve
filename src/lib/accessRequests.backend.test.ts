@@ -9,10 +9,10 @@ describe('Regras públicas de solicitações no servidor',()=>{
  it('retorna somente cursos elegíveis no catálogo público',async()=>{
   const {data,error}=await client.from('access_request_catalog').select('track_id');
   expect(error).toBeNull();expect(data).toHaveLength(18);
-  for(const course of data??[]){
+  await Promise.all((data??[]).map(async course=>{
    const result=await client.rpc('access_request_course_available',{_track:course.track_id});
    expect(result.error).toBeNull();expect(result.data).toBe(true);
-  }
+  }));
  });
  it('oferece exatamente os 18 cursos permitidos da Jornada',async()=>{
   const {data,error}=await client.from('access_request_catalog').select('title').order('position');

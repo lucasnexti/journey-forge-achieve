@@ -407,6 +407,13 @@
       "when": 1797427140987,
       "tag": "0057_collaborator_preregistrations",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797428525616,
+      "tag": "0058_protect_preregistration_invitation",
+      "breakpoints": true
     }
   ]
 }

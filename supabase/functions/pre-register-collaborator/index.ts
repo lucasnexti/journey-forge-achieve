@@ -74,12 +74,13 @@ Deno.serve(async (req) => {
     return json({ error: CORPORATE_EMAIL_ERROR }, 400);
   }
 
-  const { data: existingProfile } = await admin
+  const { data: existingProfile, error: profileError } = await admin
     .from("profiles")
     .select("user_id")
     .ilike("email", email)
     .maybeSingle();
 
+  if (profileError) return json({ error: "Não foi possível verificar o cadastro." }, 503);
   if (existingProfile) {
     return json({
       ok: true,
@@ -89,12 +90,13 @@ Deno.serve(async (req) => {
     });
   }
 
-  const { data: existingPrereg } = await admin
+  const { data: existingPrereg, error: preregError } = await admin
     .from("collaborator_preregistrations")
     .select("id, status")
     .eq("email", email)
     .maybeSingle();
 
+  if (preregError) return json({ error: "Não foi possível verificar o pré-cadastro." }, 503);
   if (existingPrereg?.status === "completed") {
     return json({
       ok: true,
@@ -114,15 +116,19 @@ Deno.serve(async (req) => {
     updated_at: new Date().toISOString(),
   };
 
-  const { error: upsertErr } = await admin
-    .from("collaborator_preregistrations")
-    .upsert(payload, { onConflict: "email" });
+  const saved = existingPrereg
+    ? await admin.from("collaborator_preregistrations").update(payload)
+        .eq("id", existingPrereg.id).eq("status", "pending")
+        .select("invitation_token").maybeSingle()
+    : await admin.from("collaborator_preregistrations").insert(payload)
+        .select("invitation_token").single();
 
-  if (upsertErr) {
-    return json({ error: "Não foi possível salvar o pré-cadastro." }, 500);
+  if (saved.error || !saved.data) {
+    return json({ error: "Não foi possível salvar o pré-cadastro. Tente novamente." }, 409);
   }
 
-  const firstAccessUrl = `${PUBLIC_BASE_URL}/primeiroacesso?email=${encodeURIComponent(email)}`;
+  // The receiving service sends this individual link only to the collaborator.
+  const firstAccessUrl = `${PUBLIC_BASE_URL}/primeiroacesso?email=${encodeURIComponent(email)}&token=${saved.data.invitation_token}`;
   return json(
     {
       ok: true,

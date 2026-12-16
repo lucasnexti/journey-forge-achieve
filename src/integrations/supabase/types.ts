@@ -628,6 +628,7 @@ export type Database = {
           email: string
           empresa: string | null
           id: string
+          invitation_token: string
           nome: string
           source_system: string | null
           status: string
@@ -642,6 +643,7 @@ export type Database = {
           email: string
           empresa?: string | null
           id?: string
+          invitation_token?: string
           nome: string
           source_system?: string | null
           status?: string
@@ -655,6 +657,7 @@ export type Database = {
           email?: string
           empresa?: string | null
           id?: string
+          invitation_token?: string
           nome?: string
           source_system?: string | null
           status?: string

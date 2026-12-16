@@ -113,4 +113,5 @@
 - [x] Tabela service-only `collaborator_preregistrations`, finalização transacional e concessão explícita dos cursos da Jornada de Aprendizagem
 - [x] Endpoint `pre-register-collaborator` (autenticação por `x-api-key`) e função `complete-preregistration` (`lookup` e `complete`)
 - [x] Página pública `/primeiroacesso` (com suporte a `?email=`) e testes automatizados
-- [ ] Configurar o segredo compartilhado `PREREGISTER_API_KEY` (e replicá-lo no outro projeto Lovable)
+- [x] Configurar `PREREGISTER_API_KEY` na Academy e proteger consulta/conclusão com link individual
+- [ ] Replicar a mesma chave no outro projeto e testar um cadastro real de ponta a ponta — aguardando configuração do projeto remetente
