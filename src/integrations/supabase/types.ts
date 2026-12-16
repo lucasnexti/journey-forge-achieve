@@ -619,6 +619,49 @@ export type Database = {
         }
         Relationships: []
       }
+      collaborator_preregistrations: {
+        Row: {
+          cargo: string | null
+          completed_at: string | null
+          completed_user_id: string | null
+          created_at: string
+          email: string
+          empresa: string | null
+          id: string
+          nome: string
+          source_system: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cargo?: string | null
+          completed_at?: string | null
+          completed_user_id?: string | null
+          created_at?: string
+          email: string
+          empresa?: string | null
+          id?: string
+          nome: string
+          source_system?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cargo?: string | null
+          completed_at?: string | null
+          completed_user_id?: string | null
+          created_at?: string
+          email?: string
+          empresa?: string | null
+          id?: string
+          nome?: string
+          source_system?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       course_modules: {
         Row: {
           created_at: string
@@ -1894,6 +1937,25 @@ export type Database = {
           updated_at?: string | null
           updated_by?: string | null
           value?: string | null
+        }
+        Relationships: []
+      }
+      preregistration_rate_limits: {
+        Row: {
+          attempts: number
+          fingerprint: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          fingerprint: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          fingerprint?: string
+          window_start?: string
         }
         Relationships: []
       }
@@ -3750,6 +3812,18 @@ export type Database = {
         Args: { _id: string; _user: string }
         Returns: undefined
       }
+      finalize_collaborator_preregistration: {
+        Args: {
+          _cargo: string
+          _cpf: string
+          _nome: string
+          _prereg_id: string
+          _telefone: string
+          _user_id: string
+          _workplace: string
+        }
+        Returns: Json
+      }
       gamification_fraud_report: { Args: { _days?: number }; Returns: Json }
       get_kb_quiz_questions: {
         Args: { _module_ids: string[] }
@@ -3841,6 +3915,10 @@ export type Database = {
         Returns: string[]
       }
       my_environment: { Args: Record<PropertyKey, never>; Returns: Json }
+      preregistration_rate_limit: {
+        Args: { _fingerprint: string; _max?: number }
+        Returns: boolean
+      }
       quiz_track: { Args: { _q: string }; Returns: string }
       redeem_reward: { Args: { _reward_id: string }; Returns: Json }
       release_access_courses: {

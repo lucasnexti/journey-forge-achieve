@@ -108,3 +108,9 @@
 
 ## Site publicado
 - [x] Site aberto: validação de certificados pública; áreas internas exigem login (testado sem login)
+
+# Roadmap — Pré-cadastro externo e /primeiroacesso
+- [x] Tabela service-only `collaborator_preregistrations`, finalização transacional e concessão explícita dos cursos da Jornada de Aprendizagem
+- [x] Endpoint `pre-register-collaborator` (autenticação por `x-api-key`) e função `complete-preregistration` (`lookup` e `complete`)
+- [x] Página pública `/primeiroacesso` (com suporte a `?email=`) e testes automatizados
+- [ ] Configurar o segredo compartilhado `PREREGISTER_API_KEY` (e replicá-lo no outro projeto Lovable)

@@ -12,6 +12,7 @@ import AdminRoute from "@/components/AdminRoute";
 import ResearchRoute from "@/components/ResearchRoute";
 import AccessRequestRoute from "@/components/access-requests/AccessRequestRoute";
 const AccessRequestPage = lazy(() => import("./pages/AccessRequestPage"));
+const FirstAccessPage = lazy(() => import("./pages/FirstAccessPage"));
 const AdminAccessRequests = lazy(() => import("./pages/admin/AdminAccessRequests"));
 
 // Eagerly loaded (critical path)
@@ -96,6 +97,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/primeiroacesso" element={<FirstAccessPage />} />
               <Route path="/solicitar-acesso" element={<AccessRequestPage />} />
               <Route path="/admin/solicitacoes-acesso" element={<AccessRequestRoute><AdminAccessRequests /></AccessRequestRoute>} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
