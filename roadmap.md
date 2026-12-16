@@ -1,4 +1,5 @@
 # Roadmap — Master no Modo Aluno
+- [x] Gustavo Padilha: convite criado e perfis admin + master concedidos por Master autenticado com MFA; auditoria registrada e sessão inválida bloqueada
 - [x] Preservar acesso do Master autenticado com MFA aos cursos, trilhas e aulas
 - [x] Mostrar somente matrículas pessoais, com consulta e cache consistentes
 - [x] Testes de consulta pessoal e preservação das restrições públicas

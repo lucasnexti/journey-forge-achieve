@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { masterPromotionRoles } from "./master-access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,7 +19,7 @@ const schema = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
   empresa: z.string().trim().max(100).optional().nullable(),
   cargo: z.string().trim().max(100).optional().nullable(),
-  role: z.enum(["user", "moderator", "admin"]).default("user"),
+  role: z.enum(["user", "moderator", "admin", "master"]).default("user"),
   redirectTo: z.string().url().optional(),
   // Ambiente do colaborador. Só o Master escolhe outro ambiente; os demais usam o próprio.
   company_id: z.string().uuid().optional().nullable(),
@@ -60,6 +61,7 @@ Deno.serve(async (req) => {
   const companyId = isMaster && body.company_id ? body.company_id : callerMembership?.company_id;
   if (!companyId) return json({ error: "Seu usuário não está em nenhum ambiente" }, 403);
   if (!isMaster && callerMembership?.role !== "admin") return json({ error: "Acesso restrito a administradores do ambiente" }, 403);
+  if (body.role === "master" && !isMaster) return json({ error: "Somente um Master com verificação em duas etapas pode conceder acesso geral." }, 403);
   // Papel global "admin"/"moderator" (ferramentas da Nexti) só o Master concede
   if (!isMaster) body.role = "user";
 
@@ -72,6 +74,21 @@ Deno.serve(async (req) => {
     if (existing.user_id === callerId) return json({ error: "Você não pode alterar o seu próprio ambiente" }, 400);
     const { data: isTargetMaster } = await admin.from("user_roles").select("role").eq("user_id", existing.user_id).eq("role", "master").maybeSingle();
     if (isTargetMaster && !isMaster) return json({ error: "Sem permissão para alterar este usuário" }, 403);
+    if (body.role === "master") {
+      const roles = masterPromotionRoles(isMaster);
+      if (!roles) return json({ error: "Acesso restrito a Master" }, 403);
+      const { error: roleError } = await admin.from("user_roles").upsert(
+        roles.map((role) => ({ user_id: existing.user_id, role })),
+        { onConflict: "user_id,role" },
+      );
+      if (roleError) return json({ error: "Não foi possível conceder o acesso geral" }, 500);
+      const { error: profileError } = await admin.from("profiles").update({ is_active: true, application_access_status: "approved" }).eq("user_id", existing.user_id);
+      if (profileError) return json({ error: "Perfil geral atribuído, mas a ativação não foi concluída" }, 500);
+      const { error: auditError } = await admin.from("audit_logs").insert({ user_id: callerId, action: "grant_master", entity_type: "profile", entity_id: existing.user_id,
+        details: { email: body.email, roles, mfa_verified: true } });
+      if (auditError) return json({ error: "Perfil geral atribuído, mas o registro de auditoria falhou" }, 500);
+      return json({ user: { id: existing.user_id, email: body.email }, roles, promoted: true });
+    }
     const { error: moveErr } = await admin.from("learning_company_memberships").upsert({
       user_id: existing.user_id, company_id: companyId, role: body.env_role, revoked_at: null,
       validated_by: callerId, validated_at: new Date().toISOString(),
@@ -82,6 +99,8 @@ Deno.serve(async (req) => {
       details: { email: body.email, company_id: companyId, env_role: body.env_role } });
     return json({ user: { id: existing.user_id, email: body.email }, moved: true });
   }
+
+  if (body.role === "master") return json({ error: "Convide o usuário como administrador antes de conceder o perfil Master." }, 400);
 
   const { data, error } = await admin.auth.admin.inviteUserByEmail(body.email, {
     data: { nome: body.nome, empresa: body.empresa ?? "", cargo: body.cargo ?? "" },
