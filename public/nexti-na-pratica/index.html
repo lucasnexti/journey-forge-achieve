@@ -134,6 +134,21 @@ h3{font-size:17px;line-height:1.35;font-weight:700;margin:0 0 6px}
 .mod-ico svg{width:22px;height:22px}
 .summary-line{font-size:14px;color:var(--muted);margin:-8px 0 18px}
 
+/* Atalhos, frase do tópico e vídeo */
+.card-mod .card-text,.card-text.learn{-webkit-line-clamp:3}
+.card-text.learn{color:var(--text)}
+.shortcuts{list-style:none;margin:0 0 36px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.shortcut{display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 16px;border:1px solid #F6E1D5;border-radius:var(--radius);background:#FFF7F2;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+.shortcut:hover{border-color:var(--orange);transform:translateY(-1px)}
+.shortcut small{font-size:12px;font-weight:700;color:var(--orange-ink)}
+.shortcut strong{font-size:15px;line-height:1.35}
+.shortcut span{margin-top:auto;padding-top:8px;font-size:13px;font-weight:600;color:var(--orange-strong);display:inline-flex;align-items:center;gap:2px}
+.shortcut svg{width:14px;height:14px}
+.learn-line{display:flex;gap:10px;align-items:flex-start;background:var(--orange-soft);color:var(--orange-ink);border-radius:10px;padding:12px 14px;margin:0 0 18px;max-width:68ch;font-weight:600}
+.learn-line svg{margin-top:3px}
+.video{position:relative;aspect-ratio:16/9;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:#000;box-shadow:var(--shadow)}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+
 /* Listas de orientações */
 .olist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .oitem{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;background:var(--bg);box-shadow:var(--shadow)}
@@ -418,14 +433,15 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
     d = clone(d || {});
     d.modulos = Array.isArray(d.modulos) ? d.modulos : [];
     d.orientacoes = Array.isArray(d.orientacoes) ? d.orientacoes : [];
+    d.atalhos = Array.isArray(d.atalhos) ? d.atalhos.filter(function(x){ return typeof x === "string"; }) : [];
     d.modulos.forEach(function(m){
       m.descricao = m.descricao || "";
       m.submodulos = Array.isArray(m.submodulos) ? m.submodulos : [];
-      m.submodulos.forEach(function(s){ s.descricao = s.descricao || ""; });
+      m.submodulos.forEach(function(s){ s.descricao = s.descricao || ""; s.aprender = typeof s.aprender === "string" ? s.aprender : ""; });
     });
     d.orientacoes.forEach(function(o){
       ["submodulos","palavrasChave","preparacao","resumoProcedimento","passos","telas","atencao","campos","checklist","faq","materiais","relacionadas"].forEach(function(k){ if(!Array.isArray(o[k])) o[k] = []; });
-      ["titulo","slug","resumo","finalidade","revisao","modulo","fonteTelas"].forEach(function(k){ if(typeof o[k] !== "string") o[k] = ""; });
+      ["titulo","slug","resumo","finalidade","revisao","modulo","fonteTelas","video"].forEach(function(k){ if(typeof o[k] !== "string") o[k] = ""; });
       if(o.status !== "publicado") o.status = "rascunho";
       o.passos.forEach(function(p){ if(!Array.isArray(p.imagens)) p.imagens = []; });
       o.telas.forEach(function(t){ if(!Array.isArray(t.imagens)) t.imagens = []; t.aba = t.aba || ""; });
@@ -462,6 +478,20 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
   function orisDoMod(db, m){ return visiveis(db).filter(function(o){ return o.modulo === m.id; }); }
   function oriHref(o, subId){ var sub = subId && o.submodulos.indexOf(subId) > -1 ? subId : o.submodulos[0]; return "#/" + o.modulo + "/" + (sub || "") + "/" + o.slug; }
   function subNomes(db, o){ var m = modById(db, o.modulo); return o.submodulos.map(function(id){ var s = subById(m, id); return s ? s.nome : id; }); }
+
+  /* Página inicial e catálogo: primeira frase da descrição, atalhos (até quatro guias publicados) e vídeo do guia */
+  function primeiraFrase(t){ t = String(t || ""); var m = /^.*?[.!?](?=\s|$)/.exec(t); return m ? m[0] : t; }
+  function atalhosDe(db){ var vis = visiveis(db); return (db.atalhos || []).map(function(id){ return vis.filter(function(o){ return o.id === id; })[0]; }).filter(Boolean).slice(0, 4); }
+  function acaoDe(titulo){ var m = /^Como\s+(?!(?:o|a|os|as)\s)(.+?)\s*\?*$/i.exec(titulo || ""); return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : titulo; }
+  function videoDe(url){
+    url = String(url || "").trim(); var m;
+    if(!/^https:\/\//i.test(url)) return null;
+    if((m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)([\w-]{11})/i.exec(url)) || (m = /^https:\/\/youtu\.be\/([\w-]{11})/i.exec(url))) return {tipo:"iframe", src:"https://www.youtube-nocookie.com/embed/" + m[1]};
+    if((m = /^https:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d+)/i.exec(url)) || (m = /^https:\/\/player\.vimeo\.com\/video\/(\d+)/i.exec(url))) return {tipo:"iframe", src:"https://player.vimeo.com/video/" + m[1]};
+    if(/^https:\/\/player\.jmvstream\.com\//i.test(url)) return {tipo:"iframe", src:url};
+    if(/\.(mp4|webm)(\?.*)?$/i.test(url)) return {tipo:"video", src:url};
+    return {tipo:"link", src:url};
+  }
 
   /* ---------- Métricas ---------- */
   var Met = (function(){
@@ -540,7 +570,7 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
     oris.sort(function(a, b){ return b.score - a.score; });
     mods.forEach(function(m){
       if(contemTodos(m.nome + " " + m.descricao, toks)) assuntos.push({m:m, s:null});
-      m.submodulos.forEach(function(s){ if(contemTodos(s.nome + " " + s.descricao, toks)) assuntos.push({m:m, s:s}); });
+      m.submodulos.forEach(function(s){ if(contemTodos(s.nome + " " + s.descricao + " " + s.aprender, toks)) assuntos.push({m:m, s:s}); });
     });
     return {oris:oris, assuntos:assuntos, toks:toks};
   }
@@ -658,17 +688,22 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
   function pInicio(){
     var db = DB(), vis = visiveis(db);
     var recentes = vis.slice().sort(function(a, b){ return (b.revisao || "").localeCompare(a.revisao || ""); }).slice(0, 6);
+    var at = atalhosDe(db);
     return '<div class="page">' +
-      '<section class="hero"><h1 tabindex="-1">Como podemos ajudar?</h1><p>Encontre o passo a passo para executar atividades no sistema Nexti.</p>' +
+      '<section class="hero"><h1 tabindex="-1">Como podemos ajudar?</h1><p>Encontre guias e vídeos para aprender a usar as soluções Nexti, tirar dúvidas e executar as tarefas do dia a dia.</p>' +
       '<form class="big-search" data-search="todos" role="search"><div class="field-wrap">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
       '<label class="sr" for="heroQ">Buscar em toda a base</label><input id="heroQ" name="q" type="search" placeholder="Ex.: cadastrar escala, tolerância, 12x36"></div>' +
       '<button class="btn btn-primary" type="submit">Buscar</button></form></section>' +
+      (at.length ? '<section aria-labelledby="hAt"><h2 id="hAt">O que você precisa fazer?</h2><ul class="shortcuts">' + at.map(function(o){
+        var m = modById(db, o.modulo);
+        return '<li><a class="shortcut" href="' + oriHref(o) + '"><small>' + esc(m ? m.nome : "") + '</small><strong>' + esc(acaoDe(o.titulo)) + '</strong><span>Abrir guia' + I.chev + '</span></a></li>';
+      }).join("") + '</ul></section>' : '') +
       '<section aria-labelledby="hMods"><h2 id="hMods">Módulos</h2><div class="cards">' +
       db.modulos.map(function(m){
         var n = orisDoMod(db, m).length;
         return '<a class="card card-mod" href="#/' + m.id + '"><span class="mod-ico">' + icone(m.id) + '</span><span>' +
-          '<span class="card-title">' + esc(m.nome) + '</span><p class="card-text">' + esc(m.descricao) + '</p>' +
+          '<span class="card-title">' + esc(m.nome) + '</span><p class="card-text">' + esc(primeiraFrase(m.descricao)) + '</p>' +
           '<span class="card-foot">' + (m.submodulos.length ? '<span class="tag">' + plural(m.submodulos.length, "assunto", "assuntos") + '</span> ' : '') +
           (n ? '<span class="tag tag-ok">' + plural(n, "orientação", "orientações") + '</span>' : '<span class="tag tag-prep">Conteúdo em preparação</span>') + '</span></span></a>';
       }).join("") + '</div></section>' +
@@ -688,11 +723,11 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
       '<h1 tabindex="-1">' + esc(m.nome) + '</h1>' + (m.descricao ? '<p class="lede">' + esc(m.descricao) + '</p>' : '') +
       '<form class="inline-search" data-search="' + esc(m.id) + '" role="search"><label class="sr" for="modQ">Buscar em ' + esc(m.nome) + '</label>' +
       '<input id="modQ" name="q" type="search" placeholder="Buscar em ' + esc(m.nome) + '"><button class="btn btn-primary" type="submit">Buscar</button></form>' +
-      '<h2>Assuntos</h2><p class="summary-line">' + plural(m.submodulos.length, "assunto", "assuntos") + ' · ' + plural(comConteudo, "com orientação publicada", "com orientações publicadas") + ' · ' + (m.submodulos.length - comConteudo) + ' em preparação</p>' +
+      '<h2>Assuntos</h2><p class="summary-line">' + plural(orisDoMod(db, m).length, "guia publicado", "guias publicados") + ' · ' + plural(m.submodulos.length, "assunto", "assuntos") + ' · ' + plural(comConteudo, "com orientação publicada", "com orientações publicadas") + ' · ' + (m.submodulos.length - comConteudo) + ' em preparação</p>' +
       '<div class="cards">' + m.submodulos.map(function(s){
         var n = orisDoSub(db, m, s).length;
         return '<a class="card" href="#/' + m.id + '/' + s.id + '"><span class="card-title">' + esc(s.nome) + '</span>' +
-          (s.descricao ? '<p class="card-text">' + esc(s.descricao) + '</p>' : '') +
+          (n && s.aprender ? '<p class="card-text learn">' + esc(s.aprender) + '</p>' : s.descricao ? '<p class="card-text">' + esc(s.descricao) + '</p>' : '') +
           '<span class="card-foot">' + (n ? '<span class="tag tag-ok">' + plural(n, "orientação", "orientações") + '</span>' : '<span class="tag tag-prep">Conteúdo em preparação</span>') + '</span></a>';
       }).join("") + '</div></div>';
   }
@@ -702,7 +737,8 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
     if(!m || !s) return pNaoEncontrado();
     var lista = orisDoSub(db, m, s);
     return '<div class="page">' + crumbs([["Início", "#/"], [m.nome, "#/" + m.id], [s.nome]]) +
-      '<h1 tabindex="-1">' + esc(s.nome) + '</h1>' + (s.descricao ? '<p class="lede">' + esc(s.descricao) + '</p>' : '') +
+      '<h1 tabindex="-1">' + esc(s.nome) + '</h1>' + (lista.length && s.aprender ? '<p class="learn-line">' + I.check + '<span>' + esc(s.aprender) + '</span></p>' : '') +
+      (s.descricao ? '<p class="lede">' + esc(s.descricao) + '</p>' : '') +
       (lista.length
         ? '<h2>Orientações</h2><ul class="olist">' + lista.map(function(o){ return oItem(db, o, s.id); }).join("") + '</ul>'
         : '<p class="empty"><strong>Conteúdo em preparação</strong>As orientações sobre ' + esc(s.nome) + ' ainda não foram publicadas. <a href="#/' + m.id + '">Ver outros assuntos de ' + esc(m.nome) + '</a>.</p>') +
@@ -718,6 +754,13 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
       (o.status !== "publicado" ? '<p><span class="tag tag-draft">Rascunho: não publicado</span></p>' : '') +
       '<h1 tabindex="-1">' + esc(o.titulo) + '</h1>' + (o.resumo ? '<p class="lede">' + esc(o.resumo) + '</p>' : '') +
       '<div class="meta">' + (o.revisao ? '<span>' + I.clock + 'Revisado em ' + fmtDate(o.revisao) + '</span>' : '') + (outros.length ? '<span>Também em: ' + outros.join(", ") + '</span>' : '') + '</div>';
+
+    var vid = videoDe(o.video);
+    if(vid) h += '<section class="sec" aria-labelledby="sVid"><h2 id="sVid">Vídeo</h2>' + (vid.tipo === "link"
+      ? '<p><a class="btn" href="' + esc(vid.src) + '" target="_blank" rel="noopener">' + I.ext + 'Assistir ao vídeo</a></p>'
+      : '<div class="video">' + (vid.tipo === "video"
+        ? '<video controls preload="metadata" src="' + esc(vid.src) + '"></video>'
+        : '<iframe src="' + esc(vid.src) + '" title="Vídeo: ' + esc(o.titulo) + '" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>') + '</div>') + '</section>';
 
     var paras = (o.finalidade || "").split(/\n\s*\n/).map(function(p){ return p.trim(); }).filter(Boolean);
     if(paras.length) h += '<section class="sec" aria-labelledby="sFin"><h2 id="sFin">Para que serve</h2><div class="prose">' + paras.map(function(p){ return '<p>' + esc(p) + '</p>'; }).join("") + '</div></section>';
@@ -848,7 +891,7 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
     if(res.assuntos.length) h += '<section class="sec" aria-labelledby="hRa"><h2 id="hRa">Módulos e assuntos</h2><ul class="olist">' + res.assuntos.map(function(a){
       var n = a.s ? orisDoSub(db, a.m, a.s).length : orisDoMod(db, a.m).length;
       var href = a.s ? "#/" + a.m.id + "/" + a.s.id : "#/" + a.m.id;
-      return '<li class="oitem">' + (a.s ? '<p class="opath">' + esc(a.m.nome) + ' ›</p>' : '') + '<a class="otitle" href="' + href + '">' + marcar(a.s ? a.s.nome : a.m.nome, res.toks) + '</a>' +
+      return '<li class="oitem">' + (a.s ? '<p class="opath">' + esc(a.m.nome) + ' ›</p>' : '') + '<a class="otitle" href="' + href + '">' + marcar(a.s ? a.s.nome : a.m.nome, res.toks) + '</a>' + (a.s && n && a.s.aprender ? '<p>' + marcar(a.s.aprender, res.toks) + '</p>' : '') +
         '<div class="meta">' + (n ? '<span class="tag tag-ok">' + plural(n, "orientação", "orientações") + '</span>' : '<span class="tag tag-prep">Conteúdo em preparação</span>') + '</div></li>';
     }).join("") + '</ul></section>';
     return h + '</div>';
@@ -1027,6 +1070,7 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
       else o.submodulos.forEach(function(sid){ if(!subById(m, sid)) erros.push("“" + t + "” está ligada a um assunto que não existe mais (" + sid + ")."); });
       if(o.revisao && !/^\d{4}-\d{2}-\d{2}$/.test(o.revisao)) erros.push("A data de revisão de “" + t + "” é inválida.");
     });
+    if((d.atalhos || []).length > 4) erros.push("Escolha no máximo quatro atalhos para a página inicial.");
     return erros;
   }
 
@@ -1053,7 +1097,7 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
     campos: {novo:{grupo:"",termo:"",descricao:""}, rotulo:"Campo", campos:[["grupo","Grupo"],["termo","Campo ou opção"],["descricao","Descrição","tx"]]},
     faq: {novo:{pergunta:"",resposta:""}, rotulo:"Pergunta", campos:[["pergunta","Pergunta"],["resposta","Resposta","tx"]]},
     materiais: {novo:{titulo:"",url:"",tipo:"PDF"}, rotulo:"Material", campos:[["titulo","Título"],["url","Endereço (link https ou caminho, ex.: materiais/arquivo.pdf)"],["tipo","Tipo (PDF, LINK…)"]]},
-    subs: {novo:{id:"",nome:"",descricao:""}, rotulo:"Assunto", campos:[["nome","Nome","blurId"],["id","Identificador (usado no endereço)"],["descricao","Descrição","tx"]]}
+    subs: {novo:{id:"",nome:"",descricao:"",aprender:""}, rotulo:"Assunto", campos:[["nome","Nome","blurId"],["id","Identificador (usado no endereço)"],["descricao","Descrição","tx"],["aprender","O que a pessoa vai aprender a fazer (uma frase; aparece quando o assunto tem guia publicado)"]]}
   };
   function arrEd(path, tipo, addLabel){
     var arr = getP(path) || [], T = TIPOS[tipo], h = '<ul class="arr">';
@@ -1136,6 +1180,7 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
         return '<label><input type="checkbox" id="c-' + b.replace(/\./g, "-") + '-sub-' + esc(s.id) + '" data-set="' + b + '.submodulos" value="' + esc(s.id) + '"' + (o.submodulos.indexOf(s.id) > -1 ? " checked" : "") + '>' + esc(s.nome) + '</label>';
       }).join("") + '</div><small>O primeiro marcado é o caminho principal do link.</small></div>' : '') +
       fTx(b + ".resumo", "Resumo (aparece nas listas e na busca)") +
+      fIn(b + ".video", "Vídeo (opcional)", {hint:"Cole o link https do vídeo (JMV Stream, Vimeo ou YouTube). Ele aparece no início do guia."}) +
       fIn(b + ".palavrasChave", "Palavras-chave", {csv:true, hint:"Separe por vírgulas. Ajudam a busca a encontrar sinônimos."}) + '</section>';
     h += '<section class="panel"><h3>Introdução</h3>' + fTx(b + ".finalidade", "Para que serve", "Separe os parágrafos com uma linha em branco.") +
       '<div class="field"><span class="flabel">Antes de começar</span>' + arrEd(b + ".preparacao", "texto", "Adicionar item") + '</div>' +
@@ -1157,6 +1202,10 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
 
   function adminModulos(){
     var h = '<p class="hint">A ordem dos módulos e dos assuntos aqui é a mesma do menu. Mudar um identificador muda os links que já foram compartilhados.</p>';
+    h += '<section class="panel"><h3>Atalhos da página inicial</h3><p class="hint">Escolha até quatro guias publicados para a seção “O que você precisa fazer?”.</p><div class="checks-inline">' +
+      W.orientacoes.filter(function(o){ return o.status === "publicado"; }).map(function(o){
+        return '<label><input type="checkbox" id="c-atalho-' + esc(o.id) + '" data-set="atalhos" value="' + esc(o.id) + '"' + (W.atalhos.indexOf(o.id) > -1 ? " checked" : "") + '>' + esc(o.titulo || o.id) + '</label>';
+      }).join("") + '</div></section>';
     W.modulos.forEach(function(m, i){
       var b = "modulos." + i, usados = W.orientacoes.filter(function(o){ return o.modulo === m.id; }).length;
       h += '<section class="panel"><div class="arr-head"><h3 style="margin:0">' + esc(m.nome || "Novo módulo") + '</h3><span class="arr-tools">' +
@@ -1223,12 +1272,13 @@ mark{background:#FFE7B8;color:inherit;border-radius:3px;padding:0 1px}
       case "selOri": S.adminSel = a.getAttribute("data-id"); break;
       case "newOri":
         var mod = W.modulos[0];
-        var nova = {id:"ori-" + Date.now().toString(36), slug:"", titulo:"", modulo: mod ? mod.id : "", submodulos:[], status:"rascunho", revisao:today(), resumo:"", palavrasChave:[], finalidade:"", preparacao:[], resumoProcedimento:[], passos:[], telas:[], fonteTelas:"", atencao:[], campos:[], checklist:[], faq:[], materiais:[], relacionadas:[]};
+        var nova = {id:"ori-" + Date.now().toString(36), slug:"", titulo:"", modulo: mod ? mod.id : "", submodulos:[], status:"rascunho", revisao:today(), resumo:"", palavrasChave:[], finalidade:"", preparacao:[], resumoProcedimento:[], passos:[], telas:[], fonteTelas:"", video:"", atencao:[], campos:[], checklist:[], faq:[], materiais:[], relacionadas:[]};
         W.orientacoes.push(nova); S.adminSel = nova.id; salvarLocal(); break;
       case "delOri":
         if(!confirm("Excluir esta orientação? Ela sai do arquivo na próxima exportação.")) return;
         var rid = W.orientacoes[i].id; W.orientacoes.splice(i, 1);
         W.orientacoes.forEach(function(o){ o.relacionadas = o.relacionadas.filter(function(x){ return x !== rid; }); });
+        W.atalhos = W.atalhos.filter(function(x){ return x !== rid; });
         S.adminSel = null; salvarLocal(); break;
       case "genSlug": W.orientacoes[i].slug = slugify(W.orientacoes[i].titulo); salvarLocal(); break;
       case "previewOri": S.preview = true; var po = W.orientacoes[i]; if(po.slug && po.modulo && po.submodulos.length){ location.hash = oriHref(po); } else toast("Preencha título, endereço, módulo e assunto para pré-visualizar."); return;

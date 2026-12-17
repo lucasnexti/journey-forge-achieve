@@ -1,12 +1,12 @@
 /* Conteúdo publicado do Nexti na Prática. Gerado pelo build a partir de data/dados.js; rascunhos ficam de fora. */
 window.DADOS = {
   "versao": 2,
-  "gerado": "2026-11-16",
+  "gerado": "2026-12-17",
   "modulos": [
     {
       "id": "cadastros",
       "nome": "Cadastros",
-      "descricao": "Orientações sobre os cadastros do sistema Nexti, como escalas, horários, colaboradores e clientes.",
+      "descricao": "Organiza informações usadas nas rotinas do sistema. Consulte este espaço para cadastrar horários, escalas e feriados ou configurar biometria e senha para o registro de ponto.",
       "submodulos": [
         {
           "id": "area",
@@ -21,7 +21,8 @@ window.DADOS = {
         {
           "id": "biometria-senha",
           "nome": "Biometria/Senha",
-          "descricao": "Cadastro do terminal no posto, liberação do colaborador e cadastro da biometria e da senha para registro de ponto."
+          "descricao": "Cadastro do terminal no posto, liberação do colaborador e cadastro da biometria e da senha para registro de ponto.",
+          "aprender": "Cadastre o terminal no posto, libere o colaborador e registre a biometria e a senha para o ponto."
         },
         {
           "id": "bloqueio-de-posto",
@@ -61,7 +62,8 @@ window.DADOS = {
         {
           "id": "dispositivos",
           "nome": "Dispositivos",
-          "descricao": "Cadastro de celulares e tablets usados no modo Quiosque Facial para registrar o ponto."
+          "descricao": "Cadastro de celulares e tablets usados no modo Quiosque Facial para registrar o ponto.",
+          "aprender": "Ative o Quiosque Facial, vincule o celular ou tablet ao posto e cadastre a face dos colaboradores."
         },
         {
           "id": "empresa",
@@ -71,7 +73,8 @@ window.DADOS = {
         {
           "id": "escala",
           "nome": "Escala",
-          "descricao": "A escala organiza a jornada ao longo dos dias: define o tipo (por exemplo, Semanal ou 12/36), a quantidade de times e qual horário vale em cada dia da semana, incluindo folgas e DSR."
+          "descricao": "A escala organiza a jornada ao longo dos dias: define o tipo (por exemplo, Semanal ou 12/36), a quantidade de times e qual horário vale em cada dia da semana, incluindo folgas e DSR.",
+          "aprender": "Cadastre uma escala e defina o horário de cada dia."
         },
         {
           "id": "estado-civil",
@@ -86,7 +89,8 @@ window.DADOS = {
         {
           "id": "feriado",
           "nome": "Feriado",
-          "descricao": "Cadastro dos feriados do tipo Fixo, Variável, Posto e Municipal."
+          "descricao": "Cadastro dos feriados do tipo Fixo, Variável, Posto e Municipal.",
+          "aprender": "Cadastre feriados fixos, variáveis, de posto e municipais."
         },
         {
           "id": "filtro",
@@ -106,7 +110,8 @@ window.DADOS = {
         {
           "id": "horario",
           "nome": "Horário",
-          "descricao": "O horário descreve a jornada de um dia: o tipo (Rígido, Móvel, Flexível etc.) e as marcações de entrada, refeição e saída, com tolerâncias quando necessário."
+          "descricao": "O horário descreve a jornada de um dia: o tipo (Rígido, Móvel, Flexível etc.) e as marcações de entrada, refeição e saída, com tolerâncias quando necessário.",
+          "aprender": "Cadastre um horário e associe-o aos dias da escala."
         },
         {
           "id": "justificativa-de-requisicao",
@@ -121,120 +126,138 @@ window.DADOS = {
         {
           "id": "motivo-sancao-disciplinar",
           "nome": "Motivo Sanção Disciplinar",
-          "descricao": "Cadastro dos motivos para a aplicação da sanção disciplinar."
+          "descricao": "Cadastro dos motivos para a aplicação da sanção disciplinar.",
+          "aprender": "Cadastre os motivos usados na aplicação de sanções disciplinares."
         },
         {
           "id": "politica-disciplinar",
           "nome": "Política Disciplinar",
-          "descricao": "Cadastro das políticas disciplinares, com vigência, sanções disciplinares e colaboradores sujeitos à política."
+          "descricao": "Cadastro das políticas disciplinares, com vigência, sanções disciplinares e colaboradores sujeitos à política.",
+          "aprender": "Cadastre a política disciplinar com vigência, sanções e colaboradores."
         },
         {
           "id": "sancao-disciplinar",
           "nome": "Sanção Disciplinar",
-          "descricao": "Cadastro do tipo de sanção disciplinar que será aplicada."
+          "descricao": "Cadastro do tipo de sanção disciplinar que será aplicada.",
+          "aprender": "Cadastre os tipos de sanção disciplinar que podem ser aplicados."
         },
         {
           "id": "sancao-disciplinar-aplicada",
           "nome": "Sanção Disciplinar Aplicada",
-          "descricao": "Lançamento da sanção disciplinar aplicada ao colaborador."
+          "descricao": "Lançamento da sanção disciplinar aplicada ao colaborador.",
+          "aprender": "Lance a sanção disciplinar aplicada a um colaborador."
         },
         {
           "id": "terminais",
           "nome": "Terminais",
-          "descricao": "Conexão do terminal biométrico à internet, sincronização via Bluetooth, fixação e solução de problemas."
+          "descricao": "Conexão do terminal biométrico à internet, sincronização via Bluetooth, fixação e solução de problemas.",
+          "aprender": "Conecte o terminal à internet, envie marcações por Bluetooth, fixe o equipamento e resolva problemas."
         },
         {
           "id": "usuario",
           "nome": "Usuário",
-          "descricao": "Tipos de usuário e principais flags do cadastro de usuário."
+          "descricao": "Tipos de usuário e principais flags do cadastro de usuário.",
+          "aprender": "Conheça os tipos de usuário e o que cada um pode acessar."
         }
       ]
     },
     {
       "id": "dashboard",
       "nome": "Dashboard",
-      "descricao": "Painel visual personalizado para divulgação e acompanhamento da evolução dos resultados em relação à meta estabelecida, em apenas uma tela.",
+      "descricao": "Reúne indicadores em um painel personalizável. Use para acompanhar resultados, configurar widgets e compartilhar painéis.",
       "submodulos": [
         {
           "id": "dashboard",
           "nome": "Dashboard",
-          "descricao": "Configuração do Dashboard e descrição dos widgets disponíveis, conforme o Guia Rápido."
+          "descricao": "Configuração do Dashboard e descrição dos widgets disponíveis, conforme o Guia Rápido.",
+          "aprender": "Monte o Dashboard com widgets, salve, compartilhe e aplique filtros."
         }
       ]
     },
     {
       "id": "mesa-de-operacoes",
       "nome": "Mesa de operações",
-      "descricao": "",
+      "descricao": "Reúne alertas e eventos dos postos. Use para acompanhar o que acontece na operação e tratar as ocorrências do dia a dia.",
       "submodulos": [
         {
           "id": "requisicao-de-operacao",
           "nome": "Requisição de operação",
-          "descricao": "Guia Rápido Requisição de operação, com as telas e orientações originais."
+          "descricao": "Guia Rápido Requisição de operação, com as telas e orientações originais.",
+          "aprender": "Faça uma requisição de operação."
         },
         {
           "id": "mesa-de-operacao",
           "nome": "Mesa de operação",
-          "descricao": "Guia Rápido Mesa de operação, com as telas e orientações originais."
+          "descricao": "Guia Rápido Mesa de operação, com as telas e orientações originais.",
+          "aprender": "Use a Mesa de operação (Nexti Prime) no dia a dia."
         },
         {
           "id": "ausencia",
           "nome": "Cadastro e lançamento de ausência",
-          "descricao": "Guia Rápido Cadastro e lançamento de ausência, com as telas e orientações originais."
+          "descricao": "Guia Rápido Cadastro e lançamento de ausência, com as telas e orientações originais.",
+          "aprender": "Cadastre e lance a ausência de um colaborador."
         },
         {
           "id": "trocas-e-coberturas",
           "nome": "Gestão de Trocas e Coberturas",
-          "descricao": "Guia Rápido Gestão de Trocas e Coberturas, com as telas e orientações originais."
+          "descricao": "Guia Rápido Gestão de Trocas e Coberturas, com as telas e orientações originais.",
+          "aprender": "Faça trocas e coberturas de colaboradores."
         },
         {
           "id": "ajuste-de-inconsistencias-em-lote",
           "nome": "Ajuste de inconsistências em lote",
-          "descricao": "Guia Rápido Ajuste de inconsistências em lote, com as telas e orientações originais."
+          "descricao": "Guia Rápido Ajuste de inconsistências em lote, com as telas e orientações originais.",
+          "aprender": "Ajuste várias inconsistências de uma só vez."
         },
         {
           "id": "inconsistencias",
           "nome": "Inconsistências",
-          "descricao": "Guia Rápido Inconsistências, com as telas e orientações originais."
+          "descricao": "Guia Rápido Inconsistências, com as telas e orientações originais.",
+          "aprender": "Entenda o que é uma inconsistência e trate cada caso."
         },
         {
           "id": "ausencia-em-lote",
           "nome": "Ausência em lote",
-          "descricao": "Guia Rápido Ausência em lote, com as telas e orientações originais."
+          "descricao": "Guia Rápido Ausência em lote, com as telas e orientações originais.",
+          "aprender": "Lance ausências para vários colaboradores de uma só vez."
         },
         {
           "id": "troca-de-horario-em-lote",
           "nome": "Troca de Horário em Lote",
-          "descricao": "Guia Rápido Troca de Horário em Lote, com as telas e orientações originais."
+          "descricao": "Guia Rápido Troca de Horário em Lote, com as telas e orientações originais.",
+          "aprender": "Lance trocas de horário para vários colaboradores de uma só vez."
         }
       ]
     },
     {
       "id": "rh-digital",
       "nome": "RH Digital",
-      "descricao": "Comunicação digital com os colaboradores: avisos, convocações e checklists exibidos no terminal e no aplicativo Nexti, e o uso do aplicativo pelo colaborador.",
+      "descricao": "Reúne Avisos e Convocações, Checklist e Direct. Use para comunicar informações, coletar respostas e atender colaboradores pelo app Nexti.",
       "submodulos": [
         {
           "id": "avisos-e-convocacoes",
           "nome": "Avisos e Convocações",
-          "descricao": "Envio de avisos e convocações para o terminal e o aplicativo, com período de exibição e lista de quem recebe."
+          "descricao": "Envio de avisos e convocações para o terminal e o aplicativo, com período de exibição e lista de quem recebe.",
+          "aprender": "Envie avisos e convocações para o terminal e o aplicativo."
         },
         {
           "id": "checklist",
           "nome": "Checklist",
-          "descricao": "Perguntas enviadas a colaboradores ou postos, com aviso de Não Conforme por e-mail."
+          "descricao": "Perguntas enviadas a colaboradores ou postos, com aviso de Não Conforme por e-mail.",
+          "aprender": "Crie um checklist e envie-o para colaboradores ou postos."
         },
         {
           "id": "aplicativo-do-colaborador",
           "nome": "Aplicativo do colaborador",
-          "descricao": "Uso do aplicativo Nexti pelo colaborador e solicitações de ajuste de ponto pelo celular."
+          "descricao": "Uso do aplicativo Nexti pelo colaborador e solicitações de ajuste de ponto pelo celular.",
+          "aprender": "Use o aplicativo Nexti e peça ou valide ajustes de ponto pelo celular."
         }
       ]
     },
     {
       "id": "movimentacoes-em-lote",
       "nome": "Movimentações em lote",
-      "descricao": "",
+      "descricao": "Permite executar a mesma movimentação para vários colaboradores. Consulte os guias para rotinas como importar trocas de horário em lote.",
       "submodulos": []
     },
     {
@@ -245,7 +268,8 @@ window.DADOS = {
         {
           "id": "ausencia-em-lote",
           "nome": "Ausência em lote",
-          "descricao": "Modelo de planilha para lançar ausências em lote."
+          "descricao": "Modelo de planilha para lançar ausências em lote.",
+          "aprender": "Gere o modelo de planilha para lançar ausências em lote."
         }
       ]
     },
@@ -258,32 +282,37 @@ window.DADOS = {
     {
       "id": "nexti-control",
       "nome": "Nexti Control",
-      "descricao": "Roteiros de visita com checklists, fotos, QR Code, painel operacional e tratamento de não conformidades.",
+      "descricao": "Apoia a gestão de roteiros de visitas, com fotos e checklists. Use para organizar e acompanhar as atividades realizadas nas visitas.",
       "submodulos": [
         {
           "id": "checklist-control",
           "nome": "Checklist Control",
-          "descricao": "Perguntas aplicadas nas visitas."
+          "descricao": "Perguntas aplicadas nas visitas.",
+          "aprender": "Crie as perguntas aplicadas nas visitas."
         },
         {
           "id": "roteiro",
           "nome": "Roteiro",
-          "descricao": "Roteiros, opções de foto e localização e agendamento das visitas."
+          "descricao": "Roteiros, opções de foto e localização e agendamento das visitas.",
+          "aprender": "Crie roteiros e agende as visitas."
         },
         {
           "id": "qr-code",
           "nome": "QR Code",
-          "descricao": "QR Code ligado ao posto e ao checklist."
+          "descricao": "QR Code ligado ao posto e ao checklist.",
+          "aprender": "Use o QR Code ligado ao posto e ao checklist."
         },
         {
           "id": "painel-operacional",
           "nome": "Painel Operacional",
-          "descricao": "Acompanhamento das tarefas e criação de novas visitas."
+          "descricao": "Acompanhamento das tarefas e criação de novas visitas.",
+          "aprender": "Acompanhe as tarefas e crie novas visitas."
         },
         {
           "id": "nao-conformidade",
           "nome": "Não conformidade",
-          "descricao": "Tratamento dos checklists que geraram não conformidade."
+          "descricao": "Tratamento dos checklists que geraram não conformidade.",
+          "aprender": "Trate os checklists que geraram não conformidade."
         }
       ]
     },
@@ -295,37 +324,44 @@ window.DADOS = {
         {
           "id": "local",
           "nome": "Local",
-          "descricao": "Agrupa os postos do mesmo endereço físico."
+          "descricao": "Agrupa os postos do mesmo endereço físico.",
+          "aprender": "Cadastre os locais que agrupam os postos do mesmo endereço."
         },
         {
           "id": "ponto-de-atividade",
           "nome": "Ponto de atividade",
-          "descricao": "Pontos de passagem da ronda, como um bastão de ronda."
+          "descricao": "Pontos de passagem da ronda, como um bastão de ronda.",
+          "aprender": "Cadastre os pontos de passagem da ronda."
         },
         {
           "id": "atividade",
           "nome": "Atividade",
-          "descricao": "Programação da ronda e das regras de execução."
+          "descricao": "Programação da ronda e das regras de execução.",
+          "aprender": "Crie a atividade da ronda e as regras de execução."
         },
         {
           "id": "checklist",
           "nome": "Checklist",
-          "descricao": "Perguntas da visita ou da ronda."
+          "descricao": "Perguntas da visita ou da ronda.",
+          "aprender": "Monte as perguntas da visita ou da ronda."
         },
         {
           "id": "cronograma",
           "nome": "Cronograma",
-          "descricao": "Programação das visitas e rondas no período e na frequência definidos."
+          "descricao": "Programação das visitas e rondas no período e na frequência definidos.",
+          "aprender": "Programe visitas e rondas no período e na frequência definidos."
         },
         {
           "id": "qr-code",
           "nome": "QR Code",
-          "descricao": "QR Code gerado para cada local."
+          "descricao": "QR Code gerado para cada local.",
+          "aprender": "Gere o QR Code de cada local."
         },
         {
           "id": "aplicativo",
           "nome": "Aplicativo",
-          "descricao": "Execução das visitas e rondas pelo aplicativo Nexti."
+          "descricao": "Execução das visitas e rondas pelo aplicativo Nexti.",
+          "aprender": "Execute visitas e rondas pelo aplicativo Nexti."
         }
       ]
     },
@@ -338,135 +374,155 @@ window.DADOS = {
     {
       "id": "nexti-direct",
       "nome": "Nexti Direct",
-      "descricao": "Canal de atendimento entre a empresa e os colaboradores pelo aplicativo Nexti, organizado por grupos e assuntos.",
+      "descricao": "Organiza o atendimento aos colaboradores pelo app Nexti. Consulte os guias para configurar grupos e assuntos de atendimento.",
       "submodulos": [
         {
           "id": "direct",
           "nome": "Direct",
-          "descricao": "Configuração de grupos, assuntos e atendentes e atendimento das conversas."
+          "descricao": "Configuração de grupos, assuntos e atendentes e atendimento das conversas.",
+          "aprender": "Configure grupos, assuntos e atendentes e atenda as conversas."
         }
       ]
     },
     {
       "id": "nexti-docs",
       "nome": "Nexti Docs",
-      "descricao": "Gestão do vencimento de documentos de colaboradores e postos, com avisos antes, no dia e depois do vencimento.",
+      "descricao": "Centraliza o controle de vencimentos de documentos. Use para cadastrar modelos e acompanhar prazos.",
       "submodulos": [
         {
           "id": "modelo-de-documento",
           "nome": "Modelo de documento",
-          "descricao": "Modelos com vínculo, tipo, e-mails e regras de aviso de vencimento."
+          "descricao": "Modelos com vínculo, tipo, e-mails e regras de aviso de vencimento.",
+          "aprender": "Cadastre modelos de documento com prazos e avisos de vencimento."
         },
         {
           "id": "documento",
           "nome": "Documento",
-          "descricao": "Vínculo do documento ao colaborador ou posto, com emissão, vencimento e anexo."
+          "descricao": "Vínculo do documento ao colaborador ou posto, com emissão, vencimento e anexo.",
+          "aprender": "Vincule o documento ao colaborador ou posto e acompanhe o vencimento."
         }
       ]
     },
     {
       "id": "nexti-time",
       "nome": "Nexti Time",
-      "descricao": "Apuração de horas com o Nexti Time: perfil de apuração, horas noturnas, banco de horas, DSR, hora extra, exportação Fopag, ausências, horistas, período e gestão de apuração.",
+      "descricao": "Apura horas trabalhadas a partir das marcações de ponto. Consulte os guias para configurar perfis e períodos de apuração, banco de horas e exportação para a folha.",
       "submodulos": [
         {
           "id": "visao-geral",
           "nome": "Visão geral",
-          "descricao": "Guia prático completo do Nexti Time: perfil de apuração, dados gerais, horas noturnas, banco de horas, DSR, hora extra, Fopag, ausências e horistas."
+          "descricao": "Guia prático completo do Nexti Time: perfil de apuração, dados gerais, horas noturnas, banco de horas, DSR, hora extra, Fopag, ausências e horistas.",
+          "aprender": "Percorra o guia completo do Nexti Time, do perfil de apuração à gestão da apuração."
         },
         {
           "id": "perfil-de-apuracao",
           "nome": "Perfil de apuração",
-          "descricao": "Configuração completa do perfil de apuração."
+          "descricao": "Configuração completa do perfil de apuração.",
+          "aprender": "Configure o perfil de apuração completo."
         },
         {
           "id": "adicional-noturno-banco-de-horas-dsr",
           "nome": "Adicional noturno, banco de horas e DSR",
-          "descricao": "Horas noturnas, banco de horas e DSR no perfil de apuração."
+          "descricao": "Horas noturnas, banco de horas e DSR no perfil de apuração.",
+          "aprender": "Configure adicional noturno, banco de horas e DSR."
         },
         {
           "id": "hora-extra-exportacao-fopag",
           "nome": "Hora extra e exportação Fopag",
-          "descricao": "Regras de hora extra e exportação para a folha de pagamento."
+          "descricao": "Regras de hora extra e exportação para a folha de pagamento.",
+          "aprender": "Configure as regras de hora extra e a exportação para a folha."
         },
         {
           "id": "ausencias-e-horistas",
           "nome": "Ausências e horistas",
-          "descricao": "Ausência justificada, ausência e regras para horistas."
+          "descricao": "Ausência justificada, ausência e regras para horistas.",
+          "aprender": "Configure ausências e regras para horistas na apuração."
         },
         {
           "id": "periodo-lancamento-gestao",
           "nome": "Período, lançamento manual e gestão de apuração",
-          "descricao": "Período de apuração, lançamento manual e gestão de apuração."
+          "descricao": "Período de apuração, lançamento manual e gestão de apuração.",
+          "aprender": "Use o período de apuração, o lançamento manual e a gestão de apuração."
         }
       ]
     },
     {
       "id": "nexti-plus",
       "nome": "Nexti Plus",
-      "descricao": "Benefícios no Nexti Plus: VA/VR/VC, vale-transporte, gratificação e vale-combustível.",
+      "descricao": "Organiza a gestão de benefícios, como vale-transporte e vale-alimentação. Consulte os guias para configurar modelos, perfis e períodos conforme o benefício.",
       "submodulos": [
         {
           "id": "visao-geral",
           "nome": "Visão geral",
-          "descricao": "Todos os benefícios: VA/VR/VC, VT, gratificação e combustível."
+          "descricao": "Todos os benefícios: VA/VR/VC, VT, gratificação e combustível.",
+          "aprender": "Percorra o guia completo dos benefícios do Nexti Plus."
         },
         {
           "id": "va-vr-vc",
           "nome": "VA, VR e VC",
-          "descricao": "Vale alimentação, refeição e cesta: modelos, perfil, período e lançamentos."
+          "descricao": "Vale alimentação, refeição e cesta: modelos, perfil, período e lançamentos.",
+          "aprender": "Configure modelos, perfil, período e lançamentos de VA, VR e VC."
         },
         {
           "id": "vale-transporte",
           "nome": "Vale-transporte",
-          "descricao": "Linhas de transporte, itinerário, perfil, período e lançamentos."
+          "descricao": "Linhas de transporte, itinerário, perfil, período e lançamentos.",
+          "aprender": "Configure linhas, itinerário, perfil e período do vale-transporte."
         },
         {
           "id": "gratificacao",
           "nome": "Gratificação",
-          "descricao": "Perfil, período e lançamentos de gratificação."
+          "descricao": "Perfil, período e lançamentos de gratificação.",
+          "aprender": "Configure perfil, período e lançamentos de gratificação."
         },
         {
           "id": "vale-combustivel",
           "nome": "Vale-combustível",
-          "descricao": "Perfil, período e lançamentos de vale-combustível."
+          "descricao": "Perfil, período e lançamentos de vale-combustível.",
+          "aprender": "Configure perfil, período e lançamentos de vale-combustível."
         }
       ]
     },
     {
       "id": "talent",
       "nome": "Talent",
-      "descricao": "Recrutamento e seleção no Nexti Talent: configuração, vagas, candidatos, avaliações, comunicação, automações e métricas.",
+      "descricao": "Organiza o recrutamento e a seleção. Consulte os guias para configurar permissões, organizar funis e etapas, publicar vagas e acompanhar candidatos.",
       "submodulos": [
         {
           "id": "talent-configuracao",
           "nome": "Configuração",
-          "descricao": "Dados da empresa, usuários e perfis, funis, cargos, áreas, equipes e tags."
+          "descricao": "Dados da empresa, usuários e perfis, funis, cargos, áreas, equipes e tags.",
+          "aprender": "Configure a empresa, convide usuários e organize funis, cargos, áreas e tags."
         },
         {
           "id": "talent-vagas",
           "nome": "Vagas",
-          "descricao": "Divulgação, gestão, requisição e aprovação de vagas e página de carreiras."
+          "descricao": "Divulgação, gestão, requisição e aprovação de vagas e página de carreiras.",
+          "aprender": "Divulgue e gerencie vagas, aprovações e a página de carreiras."
         },
         {
           "id": "talent-candidatos",
           "nome": "Candidatos",
-          "descricao": "Processo seletivo, contato, avaliação e banco de candidatos."
+          "descricao": "Processo seletivo, contato, avaliação e banco de candidatos.",
+          "aprender": "Conduza o processo seletivo, fale com os candidatos e avalie cada um."
         },
         {
           "id": "talent-avaliacoes",
           "nome": "Avaliações",
-          "descricao": "Testes, formulários e pré-questionários."
+          "descricao": "Testes, formulários e pré-questionários.",
+          "aprender": "Crie avaliações e pré-questionários."
         },
         {
           "id": "talent-comunicacao",
           "nome": "Mensagens e automações",
-          "descricao": "Modelos de mensagem e automações do funil."
+          "descricao": "Modelos de mensagem e automações do funil.",
+          "aprender": "Crie modelos de mensagem e automações do funil."
         },
         {
           "id": "talent-metricas",
           "nome": "Métricas",
-          "descricao": "Métricas das vagas e da empresa."
+          "descricao": "Métricas das vagas e da empresa.",
+          "aprender": "Acompanhe as métricas das vagas e da empresa."
         }
       ]
     },
@@ -836,7 +892,8 @@ window.DADOS = {
         "município",
         "estado",
         "cliente",
-        "tipo de filtro"
+        "tipo de filtro",
+        "calendário"
       ],
       "finalidade": "",
       "preparacao": [
@@ -1007,7 +1064,8 @@ window.DADOS = {
         "código de acesso",
         "liberação",
         "mesa de operações",
-        "vincular biometria"
+        "vincular biometria",
+        "bater ponto"
       ],
       "finalidade": "",
       "preparacao": [
@@ -2487,7 +2545,9 @@ window.DADOS = {
       "resumo": "Guia Rápido Requisição de operação, apresentado página a página, como no material original.",
       "palavrasChave": [
         "requisição",
-        "operação"
+        "operação",
+        "pedido",
+        "solicitação"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -2642,7 +2702,11 @@ window.DADOS = {
       "resumo": "Guia Rápido Mesa de operação, apresentado página a página, como no material original.",
       "palavrasChave": [
         "mesa",
-        "operação"
+        "operação",
+        "alertas",
+        "eventos",
+        "postos",
+        "Nexti Prime"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3093,7 +3157,10 @@ window.DADOS = {
       "palavrasChave": [
         "cadastro",
         "lançamento",
-        "ausência"
+        "ausência",
+        "falta",
+        "atestado",
+        "afastamento"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3199,7 +3266,10 @@ window.DADOS = {
       "palavrasChave": [
         "gestão",
         "trocas",
-        "coberturas"
+        "coberturas",
+        "substituição",
+        "cobrir posto",
+        "troca de escala"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3385,7 +3455,10 @@ window.DADOS = {
       "palavrasChave": [
         "ajuste",
         "inconsistências",
-        "lote"
+        "lote",
+        "erro de ponto",
+        "ajuste de ponto",
+        "marcação faltando"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3429,7 +3502,10 @@ window.DADOS = {
       "revisao": "2026-11-13",
       "resumo": "Guia Rápido Inconsistências, apresentado página a página, como no material original.",
       "palavrasChave": [
-        "inconsistências"
+        "inconsistências",
+        "erro de ponto",
+        "ajuste de ponto",
+        "marcação faltando"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3544,7 +3620,11 @@ window.DADOS = {
       "resumo": "Guia Rápido Ausência em lote, apresentado página a página, como no material original.",
       "palavrasChave": [
         "ausência",
-        "lote"
+        "lote",
+        "falta",
+        "atestado",
+        "afastamento",
+        "vários colaboradores"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3629,7 +3709,11 @@ window.DADOS = {
         "lote",
         "modelos de importação",
         "planilha",
-        "xlsx"
+        "xlsx",
+        "falta",
+        "atestado",
+        "afastamento",
+        "vários colaboradores"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3712,7 +3796,12 @@ window.DADOS = {
       "palavrasChave": [
         "troca",
         "horário",
-        "lote"
+        "lote",
+        "jornada",
+        "turno",
+        "mudança de horário",
+        "vários colaboradores",
+        "importar"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -3802,7 +3891,8 @@ window.DADOS = {
         "Nexti Smart",
         "código de ativação",
         "registro de ponto",
-        "sincronizar"
+        "sincronizar",
+        "bater ponto"
       ],
       "finalidade": "O Modo Quiosque Facial é uma forma de registrar o ponto pelo celular ou tablet, com o aplicativo Nexti Smart, sem precisar do terminal TBI. Ele facilita o registro, tem configuração simplificada e captura a geolocalização e a imagem no momento do registro.",
       "preparacao": [
@@ -7322,7 +7412,10 @@ window.DADOS = {
         "canais de divulgação",
         "Indeed",
         "LinkedIn",
-        "Catho"
+        "Catho",
+        "recrutamento",
+        "seleção",
+        "contratação"
       ],
       "finalidade": "Publicar a oportunidade e começar a receber candidatos, usando ou não um modelo de cargo.",
       "preparacao": [
@@ -8903,7 +8996,11 @@ window.DADOS = {
         "nexti time",
         "nexti time",
         "apuração",
-        "guia prático"
+        "guia prático",
+        "ponto",
+        "horas trabalhadas",
+        "jornada",
+        "folha de pagamento"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -9370,7 +9467,10 @@ window.DADOS = {
       "palavrasChave": [
         "nexti time",
         "perfil de apuração",
-        "configuração"
+        "configuração",
+        "ponto",
+        "horas trabalhadas",
+        "jornada"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -9783,7 +9883,9 @@ window.DADOS = {
         "nexti time",
         "adicional noturno",
         "banco de horas",
-        "dsr"
+        "dsr",
+        "hora noturna",
+        "compensação de horas"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -9967,7 +10069,9 @@ window.DADOS = {
         "hora extra",
         "fopag",
         "folha",
-        "exportação"
+        "exportação",
+        "horas extras",
+        "folha de pagamento"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -10159,7 +10263,9 @@ window.DADOS = {
       "palavrasChave": [
         "nexti time",
         "ausência",
-        "horista"
+        "horista",
+        "falta",
+        "atestado"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -10262,7 +10368,9 @@ window.DADOS = {
         "nexti time",
         "período de apuração",
         "lançamento manual",
-        "gestão de apuração"
+        "gestão de apuração",
+        "fechamento do ponto",
+        "fechamento"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -10790,7 +10898,9 @@ window.DADOS = {
         "vale refeição",
         "va",
         "vr",
-        "vc"
+        "vc",
+        "vale-alimentação",
+        "vale-refeição"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -10953,7 +11063,10 @@ window.DADOS = {
         "benefícios",
         "vale transporte",
         "vt",
-        "itinerário"
+        "itinerário",
+        "vale-transporte",
+        "ônibus",
+        "passagem"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -11139,7 +11252,9 @@ window.DADOS = {
       "palavrasChave": [
         "nexti plus",
         "benefícios",
-        "gratificação"
+        "gratificação",
+        "bônus",
+        "prêmio"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -11261,7 +11376,9 @@ window.DADOS = {
         "nexti plus",
         "benefícios",
         "vale combustível",
-        "combustível"
+        "combustível",
+        "vale-combustível",
+        "gasolina"
       ],
       "finalidade": "",
       "preparacao": [],
@@ -11383,6 +11500,12 @@ window.DADOS = {
         "ori-0057"
       ]
     }
+  ],
+  "atalhos": [
+    "ori-0001",
+    "ori-0010",
+    "ori-0017",
+    "ori-0034"
   ],
   "rascunhosOmitidos": 0
 };

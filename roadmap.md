@@ -48,6 +48,12 @@
 - [x] Aba "Nexti na Prática": base do GitLab reproduzida + 8 guias da Mesa de operações
 - [ ] Nexti na Prática: guias da Mesa em formato de páginas; reescrita em passos fica para depois, se desejado
 
+# Roadmap — Nexti na Prática: catálogo e página inicial
+- [x] Apresentação nova, seção “O que você precisa fazer?” (até 4 atalhos), descrições de 11 páginas, frase em 56 tópicos com guia, termos do dia a dia na busca, vídeo no guia quando vinculado; verificado com usuário comum aprovado e conta pendente
+- [ ] Nexti Admissão e Nexti Club: páginas ainda não existem no catálogo — aguardam decisão da Aline para criar
+- [ ] Movimentações em lote: descrição cita guias, mas a página segue sem guia próprio (o de troca de horário em lote está em Mesa de operações) — aguarda decisão
+- [ ] Publicar o site para o novo layout aparecer no endereço oficial (o conteúdo já vale nos dois)
+
 # Roadmap — Nexti na Prática × Octadesk (registro em docs/nexti-na-pratica-octadesk.md)
 - [x] Etapa 1: Cadastros conferidos + Quiosque Facial; RH Digital, Nexti Direct, Nexti Docs, Nexti Control e Control 2.0 importados
 - [ ] Etapa 2: Nexti Time e Nexti Plus (com guias de benefícios)
