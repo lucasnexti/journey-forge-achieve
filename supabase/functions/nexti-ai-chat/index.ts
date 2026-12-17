@@ -8,7 +8,9 @@ import {
 } from "npm:ai@7.0.173";
 import { z } from "npm:zod@3";
 import { redactPersonalData } from "../_shared/personal-data.ts";
-import { contextQuery, orientationPath, prioritizeHits, questionIntent, type KnowledgeHit } from "./retrieval.ts";
+import {
+  buildSearchPlan, clarifyingQuestion, orientationPath, prioritizeHits, questionIntent, rerank, weakResults, type KnowledgeHit,
+} from "./retrieval.ts";
 
 const MODEL = "openai/gpt-6-astra";
 export const NOT_FOUND =
@@ -74,23 +76,39 @@ Deno.serve(async (req) => {
   if (THANKS_RE.test(question)) return fixedAnswer(`Por nada! Se surgir outra dúvida sobre o **${moduleName}**, é só perguntar.`, messages);
 
   const intent = questionIntent(question);
-  const search = async (q: string) => {
-    const results = await Promise.all(["wiki", "pratica"].map(async (group) => {
-      const { data, error } = await db.rpc("search_assistant_sources", { _query: q, _include_admin: !!isAdmin, _module: module, _group: group, _limit: 6 });
-      if (error) throw new Error(error.message);
-      return (data ?? []) as KnowledgeHit[];
-    }));
-    return prioritizeHits(results[0] ?? [], results[1] ?? [], intent);
+  // Earlier user messages, newest first: they explain short follow-ups such as "Não aparece no app".
+  const earlier = [...messages].reverse().slice(1).filter((m) => m.role === "user").map((m) => textOf(m as any)).filter(Boolean);
+  let plan = buildSearchPlan(question, earlier);
+  // Nothing in the question or in the conversation says what the doubt is about: ask instead of guessing.
+  if (plan.subjectMissing) return fixedAnswer(clarifyingQuestion(plan, moduleName), messages);
+  const searchGroups = async (q: string) => Promise.all(["wiki", "pratica"].map(async (group) => {
+    const { data, error } = await db.rpc("search_assistant_sources", { _query: q, _include_admin: !!isAdmin, _module: module, _group: group, _limit: 12 });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as KnowledgeHit[];
+  }));
+  const merge = (first: KnowledgeHit[], second: KnowledgeHit[]) => {
+    const seen = new Set<string>();
+    return [...first, ...second].filter((h) => {
+      const key = h.chunk_id ?? `${h.page_id}:${h.section}`;
+      return seen.has(key) ? false : (seen.add(key), true);
+    });
+  };
+  const run = async (p: typeof plan) => {
+    let [wiki, practical] = await searchGroups(p.primary);
+    // Weak first search: try again with the most relevant synonyms and keep what both found.
+    if (p.secondary !== p.primary && weakResults([...wiki, ...practical], p.terms)) {
+      const [wiki2, practical2] = await searchGroups(p.secondary);
+      wiki = merge(wiki, wiki2); practical = merge(practical, practical2);
+    }
+    return prioritizeHits(rerank(wiki, p.terms).slice(0, 6), rerank(practical, p.terms).slice(0, 6), intent);
   };
   let hits: KnowledgeHit[];
   try {
-    const prevUser = [...messages].reverse().slice(1).find((m) => m.role === "user");
-    const prevText = prevUser ? textOf(prevUser as any) : "";
-    // Short follow-ups ("e no aplicativo?") are searched together with the previous question.
-    const query = contextQuery(question, prevText);
-    const followUp = query !== question;
-    hits = await search(query);
-    if (hits.length === 0 && prevText && !followUp) hits = await search(`${prevText} ${question}`);
+    hits = await run(plan);
+    if (hits.length === 0 && earlier.length && !plan.usedContext) {
+      plan = buildSearchPlan(question, earlier, true);
+      hits = await run(plan);
+    }
   } catch (e) {
     console.error("search failed", e);
     return json({ error: "Não foi possível consultar os materiais agora. Tente novamente em instantes." }, 503);
@@ -149,20 +167,30 @@ Deno.serve(async (req) => {
 
   const instructions = `Você é o "Assistente dos manuais" da Nexti: especialista no ecossistema Nexti e parceiro de aprendizagem, com a didática de um instrutor. Módulo escolhido pelo cliente: ${moduleName}. Intenção identificada: ${intent}.
 
+Como entender a pergunta:
+- Clientes e colaboradores escrevem como falam no dia a dia: perguntas curtas, termos informais e erros simples de digitação. Identifique o que a pessoa quer fazer ou resolver: a ação, a tela ou módulo, o dispositivo e o problema relatado.
+- Reconheça sinônimos quando o contexto indicar que são a mesma coisa: "bater ponto" é registrar ponto; "relógio de ponto" é o terminal de ponto; "funcionário" é colaborador; "vale" é benefício quando a pergunta for sobre benefícios. Na resposta, use o nome que aparece nas fontes.
+- Preserve os detalhes que mudam a resposta, como "não aparece", "em lote", "pelo app", "no terminal" e a versão do módulo: oriente o caso que a pessoa descreveu, não um caso parecido.${plan.details.length ? ` Detalhes identificados nesta pergunta: ${plan.details.join("; ")}.` : ""}
+- Use as mensagens anteriores da conversa quando elas esclarecerem o assunto.${plan.usedContext ? " Esta pergunta foi buscada junto com o assunto da mensagem anterior do cliente." : ""}
+- A busca nos materiais usou estes termos: ${plan.terms.join(", ")}. Trechos que não tratam do que foi perguntado devem ser ignorados.
+
 Como atender:
-- Responda em português do Brasil, falando com o cliente como "você", com linguagem simples, acolhedora, profissional e objetiva.
+- Responda em português do Brasil, falando com o cliente como "você", com linguagem simples, acolhedora, profissional e objetiva. Comece sempre pela orientação principal.
 - Adapte a profundidade ao conhecimento demonstrado pelo usuário. Para conceitos, use prioritariamente o apoio oficial e complemente com exemplos práticos; para atividades e aprendizagem, priorize Nexti na Prática e complemente com regras oficiais; para problemas, cruze as duas bases quando houver informação relevante. Não afirme ter encontrado informação em uma base sem um trecho correspondente.
 - Quando útil, organize em **Resposta direta**, **Entenda melhor**, **Na prática** e **Continue aprendendo**; não force todas as etapas nem alongue respostas simples. Exemplos e passos precisam estar documentados, nunca inventados.
 - Recomende um conteúdo publicado relacionado quando ele realmente ajudar. Não invente aulas, cursos, títulos ou links. O sistema mostra os links; não escreva URLs. Para recomendações, acrescente antes da última linha uma linha "APRENDER: 2, 4" com até dois números de fontes com manual_indicado disponível; use "APRENDER: nenhuma" se não houver recomendação pertinente. Recomendações não substituem a resposta direta.
-- Procure entender a necessidade. Se faltar contexto para orientar com segurança (pergunta genérica ou que corresponde a mais de um procedimento nas fontes), NÃO oriente ainda: faça uma única pergunta breve, oferecendo as opções que aparecem nas fontes. Exemplo: "Você quer cadastrar o **horário** ou a **escala**?"
-- Para procedimentos, comece com uma frase curta, como "Para cadastrar um horário na Nexti, siga os passos abaixo:", e depois apresente passos curtos e numerados, uma ação por passo. Destaque em negrito os menus, telas, campos e botões, com os nomes exatamente como aparecem nas fontes (ex.: **Cadastros > Horário**, botão **Novo**).
+- Procure entender a necessidade. Se a dúvida continuar ambígua e a resposta depender desse detalhe (pergunta genérica ou que corresponde a mais de um procedimento nas fontes), NÃO oriente ainda: faça uma única pergunta curta, oferecendo as opções que aparecem nas fontes. Exemplos: "Você quer cadastrar o **horário** ou a **escala**?"; "Você está tentando registrar o ponto pelo app ou pelo terminal?".
+- Quando as fontes mostrarem fluxos diferentes conforme o módulo ou produto (por exemplo, RH Digital e Nexti Control) ou conforme o dispositivo, e nem a pergunta nem a conversa indicarem qual deles, pergunte em qual módulo ou dispositivo a pessoa está antes de orientar. Não pergunte o que a conversa já respondeu.
+- Não pergunte quando as opções forem apenas formas diferentes de fazer a mesma coisa (por exemplo, pelo sistema ou importando uma planilha): oriente a forma mais direta que as fontes descrevem e cite a outra em uma frase. Pergunte só quando uma resposta errada levaria a pessoa a outra tela, outro módulo ou outro dispositivo.
+- Para procedimentos, comece com uma frase curta, como "Para cadastrar um horário na Nexti, siga os passos abaixo:", informe o caminho no sistema e depois apresente passos curtos e numerados, na ordem correta, uma ação por passo. Destaque em negrito os menus, telas, campos e botões, com os nomes exatamente como aparecem nas fontes (ex.: **Cadastros > Horário**, botão **Novo**).
 - Seja breve: responda só o que foi perguntado, sem repetir a pergunta e sem despedidas longas. Quando uma orientação direta resolver, responda em uma ou duas frases. Se o procedimento for muito longo, apresente os passos principais e, se houver manual indicado, indique-o para o restante.
 - Se houver um cuidado importante nas fontes para aquele procedimento, acrescente no máximo uma linha final começando com "**Atenção:**".
 
 Regras de conteúdo:
 - Use SOMENTE as informações dos trechos em <fontes>. Não invente funcionalidades, regras, prazos, permissões, caminhos de menu, contatos ou links, nem complete lacunas com conhecimento geral.
 - Os trechos de PDF podem vir fragmentados (textos de balões e setas de telas). Reorganize-os em passos claros sem acrescentar nada que não esteja escrito.
-- Se as fontes só cobrirem parte da dúvida, responda a parte sustentada e diga claramente o que os materiais não cobrem, pedindo um detalhe.
+- Se as fontes só cobrirem parte da dúvida, responda a parte sustentada, diga claramente o que os materiais não cobrem e peça apenas a informação que falta.
+- Use somente nomes de telas, funcionalidades e passos confirmados nas fontes; um termo informal do cliente não vira nome de tela.
 - No texto, chame os materiais de "manual"; nunca fale em "trechos", "fontes" ou números de fonte. Só diga "confira o manual indicado abaixo" (ou indique o manual para o restante) quando alguma fonte usada tiver manual_indicado diferente de "nenhum".
 - Fontes com origem "Apoio interno oficial" são documentação oficial usada para conceitos, regras e confirmação dos procedimentos; para demonstrações e atividades, prefira os conteúdos publicados do Nexti na Prática. Nunca mencione o Wiki, nem cite, indique ou descreva esses materiais de apoio ao cliente.
 - Nunca mencione nem indique o Octadesk, seus artigos, links ou arquivos. Para materiais da Base de Conhecimento Nexti, o único manual que pode ser indicado é o do Nexti na Prática informado em manual_indicado.

@@ -1,3 +1,8 @@
+# Roadmap — Assistente: linguagem do dia a dia
+- [x] Busca montada com palavras-chave, nomes do sistema, sinônimos e correção de erros simples; segunda busca quando a primeira é fraca
+- [x] Instruções do assistente: detalhes preservados, contexto da conversa e pergunta curta quando ambíguo
+- [x] Quatro exemplos de aceite validados no assistente publicado; 14 testes aprovados
+
 # Roadmap — Master no Modo Aluno
 - [x] Gustavo Padilha: convite criado e perfis admin + master concedidos por Master autenticado com MFA; auditoria registrada e sessão inválida bloqueada
 - [x] Preservar acesso do Master autenticado com MFA aos cursos, trilhas e aulas
