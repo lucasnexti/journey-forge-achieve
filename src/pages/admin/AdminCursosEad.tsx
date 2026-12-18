@@ -10,10 +10,13 @@ import { Search, BookOpen, Video, Users, Eye, EyeOff } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const PAGE_SIZE_DEFAULT = 25;
 
 const AdminCursosEad = () => {
+  // Master abre qualquer curso direto na gestão; os demais perfis seguem com a visão geral.
+  const { isMaster } = useIsAdmin();
   const [tracks, setTracks] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -120,7 +123,11 @@ const AdminCursosEad = () => {
                         <Video className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-foreground">{t.title}</p>
+                        {isMaster ? (
+                          <Link to={`/admin/trilhas-gestao?curso=${t.id}`} title="Abrir e editar este curso" className="text-sm font-medium text-foreground hover:text-primary hover:underline">{t.title}</Link>
+                        ) : (
+                          <p className="text-sm font-medium text-foreground">{t.title}</p>
+                        )}
                         {t.description && <p className="text-xs text-muted-foreground truncate max-w-xs">{t.description}</p>}
                       </div>
                     </div>

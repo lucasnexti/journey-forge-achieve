@@ -1,6 +1,6 @@
 import CourseCover from "@/components/CourseCover";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/admin/AdminLayout";
 import CourseContentEditor from "@/components/admin/CourseContentEditor";
@@ -86,7 +86,10 @@ const AdminTrilhasGestao = () => {
   const envFilter = isMaster ? (selectedEnv === "all" ? null : selectedEnv) : environment?.company_id ?? null;
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
+  // "?curso=<id>" abre a gestão já com o curso selecionado (link vindo de Cursos EAD).
+  const [searchParams] = useSearchParams();
+  const linkedTrackId = searchParams.get("curso");
+  const [selectedTrackId, setSelectedTrackId] = useState<string | null>(linkedTrackId);
   const [trackStats, setTrackStats] = useState<Record<string, TrackStats>>({});
   const [fetchingDuration, setFetchingDuration] = useState(false);
 
@@ -116,6 +119,11 @@ const AdminTrilhasGestao = () => {
   useEffect(() => {
     if (selectedTrackId) fetchLessons(selectedTrackId);
   }, [selectedTrackId]);
+
+  useEffect(() => {
+    if (!linkedTrackId || loading) return;
+    document.getElementById(`track-${linkedTrackId}`)?.scrollIntoView({ block: "center" });
+  }, [linkedTrackId, loading]);
 
   const fetchTracks = async () => {
     setLoading(true);
@@ -481,6 +489,7 @@ const AdminTrilhasGestao = () => {
                   return (
                     <motion.div
                       key={track.id}
+                      id={`track-${track.id}`}
                       layout
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
